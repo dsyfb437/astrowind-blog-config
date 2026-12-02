@@ -1,8 +1,0 @@
----
-import Layout from '~/layouts/SectionLayout.astro';
-import { sponsorConfig } from '@/config/sponsorConfig';
-import { siteConfig } from '@/config/siteConfig';
-if (!siteConfig.pages.sponsor) return Astro.redirect('/404.html');
----
-
-<Layout title={sponsorConfig.title || '赞助'}><p>{sponsorConfig.description}</p></Layout>

@@ -1,0 +1,201 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import { defineConfig, fontProviders } from 'astro/config';
+
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
+
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import mdx from '@astrojs/mdx';
+import svelte from '@astrojs/svelte';
+import remarkDirective from 'remark-directive';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import rehypeCallouts from 'rehype-callouts';
+import expressiveCode from 'astro-expressive-code';
+import { createPostCodeOptions } from './src/utils/post-code';
+import { parseDirectiveNode } from './src/utils/remark-directive-rehype.js';
+import { remarkDisplayMath } from './src/utils/remark-display-math.mjs';
+import partytown from '@astrojs/partytown';
+import icon from 'astro-icon';
+import compress from 'astro-compress';
+import type { AstroIntegration } from 'astro';
+
+import astrowind from './vendor/integration';
+import type { InlineConfig } from 'vite';
+import { codeConfig } from './site/code';
+import siteSearch from './vendor/site-search';
+
+import { postHeadingLinks, readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const hasExternalScripts = false;
+const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroIntegration)[] = []) =>
+  hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];
+
+interface ThemeOptions {
+  profile?: string;
+  cacheDir?: string;
+  posts?: string;
+  publicDir?: string;
+  iconDir?: string;
+  extra?: AstroIntegration[];
+  sitemapFilter?: (url: string) => boolean;
+  aliases?: Record<string, string>;
+  code?: typeof codeConfig;
+}
+export function defineTheme(options: ThemeOptions = {}) {
+  const profile = options.profile ?? path.join(__dirname, 'site');
+  const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
+    '~site': profile,
+    '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
+    '~': path.join(__dirname, 'src'),
+    ...options.aliases,
+  };
+  return defineConfig({
+    publicDir: options.publicDir ?? './public',
+    cacheDir: options.cacheDir,
+    output: 'static',
+
+    // Prefetch a link when the reader hovers over it or gives it keyboard focus.
+    prefetch: {
+      prefetchAll: true,
+      defaultStrategy: 'hover',
+    },
+
+    // Native Fonts API: self-hosts + subsets + preloads Inter and generates
+    // metric-adjusted fallbacks. Injected via <Font /> in Layout.astro and
+    // consumed through the `--font-inter` CSS variable in CustomStyles.astro.
+    fonts: [
+      {
+        provider: fontProviders.local(),
+        options: {
+          variants: [{ src: ['./src/assets/fonts/inter-latin-wght-normal.woff2'], weight: '100 900', style: 'normal' }],
+        },
+        name: 'Inter',
+        cssVariable: '--font-inter',
+        fallbacks: ['sans-serif'],
+      },
+    ],
+
+    integrations: [
+      sitemap({ filter: options.sitemapFilter }),
+      // Expressive Code reads the deployment base when its setup hook runs.
+      astrowind({
+        config: path.join(profile, 'config.yaml'),
+      }),
+      expressiveCode(createPostCodeOptions(options.code ?? codeConfig)),
+      mdx(),
+      svelte(),
+      icon({
+        // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
+        iconDir: options.iconDir ?? './src/icons',
+        include: {
+          tabler: ['*'],
+          'material-symbols': ['*'],
+          mdi: ['*'],
+          'fa7-solid': ['*'],
+          'fa7-brands': ['*'],
+          'simple-icons': ['osu'],
+          'flat-color-icons': [
+            'template',
+            'gallery',
+            'approval',
+            'document',
+            'advertising',
+            'currency-exchange',
+            'voice-presentation',
+            'business-contact',
+            'database',
+          ],
+        },
+      }),
+
+      ...whenExternalScripts(() =>
+        partytown({
+          config: { forward: ['dataLayer.push'] },
+        })
+      ),
+
+      compress({
+        // csso off on purpose: its parser doesn't understand the media range
+        // syntax Tailwind v4 emits for breakpoints (`@media (width>=48rem)`) and
+        // silently drops every one of those blocks — the site then renders as if
+        // all `md:`/`lg:` classes were missing. lightningcss parses it correctly.
+        CSS: { csso: false, lightningcss: { minify: true } },
+        HTML: {
+          'html-minifier-terser': {
+            removeAttributeQuotes: false,
+          },
+        },
+        Image: false,
+        JavaScript: true,
+        SVG: false,
+        Logger: 1,
+      }),
+
+      ...(options.extra ?? []),
+      siteSearch(),
+    ],
+
+    image: {
+      // Astro's default Sharp service handles local images.
+      //
+      // Most remote CDN images (Unsplash, Cloudinary, Imgix…) are routed by
+      // src/components/common/Image.astro through `unpic`, which rewrites the
+      // URL with CDN-side query parameters and serves it straight from the
+      // provider — Astro never downloads it, so they don't need to be listed.
+      //
+      // `domains` only matters for remote URLs that fall through to Astro's
+      // native <Image /> (i.e. providers Unpic can't detect, like Pixabay).
+      // Listed entries are authorized to be processed by Sharp.
+      // Unsplash is listed so post covers can be rendered as real 1200×626 Open Graph images.
+      domains: ['cdn.pixabay.com', 'images.unsplash.com'],
+
+      // Emit responsive styles for the native <Image layout=…> used by
+      // src/components/common/Image.astro (local images). Utility classes on
+      // each usage still win, since these styles use low-specificity selectors.
+      responsiveStyles: true,
+    },
+
+    markdown: {
+      processor: unified({
+        remarkPlugins: [remarkDirective, parseDirectiveNode, readingTimeRemarkPlugin, remarkMath, remarkDisplayMath],
+        // Collect readable heading labels before KaTeX expands formulas into MathML and HTML.
+        rehypePlugins: [
+          responsiveTablesRehypePlugin,
+          rehypeHeadingIds,
+          postHeadingLinks,
+          [
+            rehypeCallouts,
+            {
+              theme: 'github',
+              callouts: {
+                note: { title: '备注' },
+                tip: { title: '提示' },
+                important: { title: '重要' },
+                warning: { title: '警告' },
+                caution: { title: '注意' },
+              },
+              tags: { titleIconTagName: 'span', titleTextTagName: 'span', foldIconTagName: 'span' },
+            },
+          ],
+          rehypeKatex,
+        ],
+      }),
+    },
+
+    vite: {
+      plugins: [tailwindcss()],
+      resolve: {
+        preserveSymlinks: true,
+        dedupe: ['svelte', 'astro', 'astro-icon'],
+        alias: aliases,
+      },
+    },
+  });
+}
+
+export default defineTheme();

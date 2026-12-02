@@ -1,0 +1,126 @@
+---
+import { giscus } from '~site/services';
+---
+
+<firefly-giscus>
+  <template data-giscus-template>
+    <giscus-widget
+      id="comments"
+      repo={giscus.repo}
+      repoId={giscus.repoId}
+      category={giscus.category}
+      categoryId={giscus.categoryId}
+      mapping="pathname"
+      strict="0"
+      reactionsEnabled="1"
+      emitMetadata="0"
+      inputPosition="top"
+      theme="light"
+      lang={giscus.lang}
+      loading="lazy"></giscus-widget>
+  </template>
+  <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
+    正在加载 Giscus…
+  </div>
+  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg">重试加载</button>
+  <div data-giscus-mount></div>
+</firefly-giscus>
+
+<style>
+  firefly-giscus {
+    display: block;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import { watchCommentActivation } from '~/utils/comment-client';
+
+  let sdkPromise: Promise<unknown> | undefined;
+  function loadSdk() {
+    const moduleUrl = 'https://esm.sh/giscus';
+    sdkPromise ??= import(/* @vite-ignore */ moduleUrl).catch((error) => {
+      sdkPromise = undefined;
+      throw error;
+    });
+    return sdkPromise;
+  }
+
+  class GiscusComments extends HTMLElement {
+    private cleanup?: () => void;
+    private controller?: AbortController;
+    private observer?: MutationObserver;
+    private loading = false;
+    private widget?: HTMLElement;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      this.cleanup?.();
+      this.cleanup = watchCommentActivation(this, () => {
+        void this.initialize();
+      });
+      this.querySelector('[data-comment-retry]')?.addEventListener(
+        'click',
+        () => {
+          void this.initialize();
+        },
+        { signal: this.controller.signal }
+      );
+    }
+
+    updateTheme = () => {
+      this.widget?.setAttribute('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    };
+
+    async initialize() {
+      if (!this.isConnected || this.loading) return;
+      if (this.widget && customElements.get('giscus-widget')) {
+        this.watchTheme();
+        return;
+      }
+      this.loading = true;
+      const status = this.querySelector<HTMLElement>('[data-comment-status]');
+      const retry = this.querySelector<HTMLButtonElement>('[data-comment-retry]');
+      if (status) status.textContent = '正在加载 Giscus…';
+      if (retry) retry.hidden = true;
+      try {
+        await loadSdk();
+        if (!this.isConnected || this.closest<HTMLElement>('[data-comment-panel]')?.hidden) return;
+        if (!customElements.get('giscus-widget')) throw new Error('Giscus widget was not registered');
+        const template = this.querySelector<HTMLTemplateElement>('[data-giscus-template]');
+        const fragment = template?.content.cloneNode(true) as DocumentFragment | undefined;
+        const widget = fragment?.querySelector<HTMLElement>('giscus-widget');
+        if (!fragment || !widget) throw new Error('Giscus widget template missing');
+        this.widget = widget;
+        this.updateTheme();
+        this.querySelector('[data-giscus-mount]')?.append(fragment);
+        this.watchTheme();
+        if (status) status.hidden = true;
+      } catch (error) {
+        if (!this.isConnected) return;
+        if (status) status.textContent = 'Giscus 暂时无法加载，请重试或切换其他评论页签。';
+        if (retry) retry.hidden = false;
+        console.warn('[Giscus] Failed to initialize', error);
+      } finally {
+        this.loading = false;
+      }
+    }
+
+    watchTheme() {
+      this.observer?.disconnect();
+      this.updateTheme();
+      this.observer = new MutationObserver(this.updateTheme);
+      this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.controller?.abort();
+      this.observer?.disconnect();
+    }
+  }
+  if (!customElements.get('firefly-giscus')) customElements.define('firefly-giscus', GiscusComments);
+</script>

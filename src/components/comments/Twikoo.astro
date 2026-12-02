@@ -1,0 +1,123 @@
+---
+import { twikoo } from '~site/services';
+interface Props {
+  path: string;
+}
+---
+
+<firefly-twikoo
+  data-config={JSON.stringify({ ...twikoo, path: Astro.props.path })}
+  data-sdk="https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js"
+>
+  <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
+    正在加载 Twikoo…
+  </div>
+  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg">重试加载</button>
+  <div id="tcomment"></div>
+</firefly-twikoo>
+
+<style>
+  firefly-twikoo {
+    display: block;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import { watchCommentActivation } from '~/utils/comment-client';
+
+  interface TwikooSdk {
+    init(config: Record<string, unknown>): Promise<unknown> | void;
+  }
+  const sdkWindow = window as typeof window & { twikoo?: TwikooSdk };
+  let sdkPromise: Promise<TwikooSdk> | undefined;
+
+  function loadSdk(src: string): Promise<TwikooSdk> {
+    if (sdkWindow.twikoo) return Promise.resolve(sdkWindow.twikoo);
+    if (sdkPromise) return sdkPromise;
+    sdkPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      const fail = () => {
+        clearTimeout(timer);
+        script.remove();
+        sdkPromise = undefined;
+        reject(new Error('Twikoo script could not be loaded'));
+      };
+      const timer = window.setTimeout(fail, 15000);
+      script.onerror = fail;
+      script.onload = () => {
+        clearTimeout(timer);
+        if (sdkWindow.twikoo) resolve(sdkWindow.twikoo);
+        else fail();
+      };
+      document.head.append(script);
+    });
+    return sdkPromise;
+  }
+
+  class TwikooComments extends HTMLElement {
+    private cleanup?: () => void;
+    private controller?: AbortController;
+    private loading = false;
+    private initialized = false;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      this.cleanup?.();
+      this.cleanup = watchCommentActivation(this, () => {
+        void this.initialize();
+      });
+      this.querySelector('[data-comment-retry]')?.addEventListener(
+        'click',
+        () => {
+          void this.initialize();
+        },
+        { signal: this.controller.signal }
+      );
+    }
+
+    async initialize() {
+      if (!this.isConnected || this.loading || this.initialized) return;
+      this.loading = true;
+      const status = this.querySelector<HTMLElement>('[data-comment-status]');
+      const retry = this.querySelector<HTMLButtonElement>('[data-comment-retry]');
+      if (status) status.textContent = '正在加载 Twikoo…';
+      if (retry) retry.hidden = true;
+      try {
+        const config = JSON.parse(this.dataset.config || '{}');
+        const sdk = await loadSdk(this.dataset.sdk || '');
+        if (!this.isConnected || this.closest<HTMLElement>('[data-comment-panel]')?.hidden) return;
+        await sdk.init({ ...config, el: '#tcomment', path: config.path });
+        if (!this.isConnected) return;
+        // Twikoo 主动跳过本机地址的访问统计，避免预览被计入正式阅读量。
+        if (['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(location.hostname)) {
+          const counter = document.getElementById('twikoo_visitors');
+          if (counter) {
+            counter.textContent = '本地不计数';
+            counter.title = 'Twikoo 在本地预览时不记录访问量';
+          }
+        }
+        this.initialized = true;
+        if (status) status.hidden = true;
+      } catch (error) {
+        if (!this.isConnected) return;
+        if (status) status.textContent = 'Twikoo 暂时无法加载，请重试或切换其他评论页签。';
+        if (retry) retry.hidden = false;
+        console.warn('[Twikoo] Failed to initialize', error);
+      } finally {
+        this.loading = false;
+      }
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('firefly-twikoo')) customElements.define('firefly-twikoo', TwikooComments);
+</script>

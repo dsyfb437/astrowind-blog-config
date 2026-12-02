@@ -1,0 +1,278 @@
+import type { PaginateFunction } from 'astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import type { Post } from '~/types';
+import { APP_BLOG } from 'astrowind:config';
+import { coverSources, includeProtectedPosts } from '~site/settings';
+import type { ImageMetadata } from 'astro';
+import { cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
+
+const coverFiles = import.meta.glob<{ default: ImageMetadata }>('~posts/**/*.{png,jpg,jpeg,webp,avif,gif,svg}');
+async function localCover(post: CollectionEntry<'posts'>, value: string) {
+  if (!value.startsWith('./') && !value.startsWith('../')) return value;
+  const path = post.filePath?.replaceAll('\\', '/');
+  const relative = path?.split('src/content/posts/').at(-1);
+  const base = new URL(relative ?? post.id, 'file:///');
+  const cover = decodeURIComponent(new URL(value, base).pathname);
+  const key = Object.keys(coverFiles).find((key) => key.endsWith('/src/content/posts' + cover));
+  if (!key) throw new Error('Missing cover for ' + post.id + ': ' + value);
+  return (await coverFiles[key]()).default;
+}
+
+const generatePermalink = async ({
+  id,
+  slug,
+  publishDate,
+  category,
+}: {
+  id: string;
+  slug: string;
+  publishDate: Date;
+  category: string | undefined;
+}) => {
+  const year = String(publishDate.getFullYear()).padStart(4, '0');
+  const month = String(publishDate.getMonth() + 1).padStart(2, '0');
+  const day = String(publishDate.getDate()).padStart(2, '0');
+  const hour = String(publishDate.getHours()).padStart(2, '0');
+  const minute = String(publishDate.getMinutes()).padStart(2, '0');
+  const second = String(publishDate.getSeconds()).padStart(2, '0');
+
+  const permalink = POST_PERMALINK_PATTERN.replace('%slug%', slug)
+    .replace('%id%', id)
+    .replace('%category%', category || '')
+    .replace('%year%', year)
+    .replace('%month%', month)
+    .replace('%day%', day)
+    .replace('%hour%', hour)
+    .replace('%minute%', minute)
+    .replace('%second%', second);
+
+  return permalink
+    .split('/')
+    .map((el) => trimSlash(el))
+    .filter((el) => !!el)
+    .join('/');
+};
+
+async function getCoverUrls(cover: string, id: string): Promise<string[]> {
+  const sources = coverSources(cover, id);
+  if (!sources.length || APP_BLOG.randomCoverMode === 'refresh') return sources;
+
+  // Follow the provider's redirect at build time. HEAD leaves the image bytes on the CDN.
+  try {
+    const response = await fetch(sources[0], { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+    if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+      return [...new Set([response.url, ...sources])];
+    }
+  } catch {
+    // A network failure during a build can still be retried by the reader's browser.
+  }
+  console.warn(`[covers] Could not resolve a direct image for ${id}. Falling back to the configured providers.`);
+  return sources;
+}
+
+export function postPath({ id, data }: CollectionEntry<'posts'>) {
+  return generatePermalink({ id, slug: id, publishDate: data.published, category: cleanSlug(data.category ?? '') });
+}
+
+const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> => {
+  const { id, data } = post;
+  const { Content, headings, remarkPluginFrontmatter } = await render(post);
+
+  const {
+    published: rawPublishDate,
+    updated: rawUpdateDate,
+    title,
+    description: excerpt,
+    image,
+    imageAlt,
+    tags: rawTags = [],
+    category: rawCategory,
+    author,
+    draft = false,
+    metadata = {},
+  } = data;
+
+  const slug = id;
+  const cover = image?.trim() || 'api';
+  const [apiCover, ...fallbacks] = await getCoverUrls(cover, id);
+  const publishDate = new Date(rawPublishDate);
+  const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
+
+  const category = rawCategory
+    ? {
+        slug: cleanSlug(rawCategory),
+        title: rawCategory,
+      }
+    : undefined;
+
+  const tags = rawTags.map((tag: string) => ({
+    slug: cleanSlug(tag),
+    title: tag,
+  }));
+
+  return {
+    id: id,
+    slug: slug,
+    permalink: await postPath(post),
+
+    publishDate: publishDate,
+    updateDate: updateDate,
+
+    title: title,
+    excerpt: excerpt,
+    image: cover === 'api' ? apiCover : await localCover(post, cover),
+    imageFallbacks: apiCover ? fallbacks : undefined,
+    imageAlt: imageAlt,
+
+    category: category,
+    tags: tags,
+    series: data.series?.trim(),
+    seriesOrder: data.seriesOrder,
+    author: author,
+
+    draft: draft,
+    protection: data.password ? { password: data.password, hint: data.passwordHint } : undefined,
+    licenseName: data.licenseName,
+    licenseUrl: data.licenseUrl,
+    commentsEnabled: data.comment && !data.password,
+
+    metadata,
+
+    Content: Content,
+    headings: data.password ? [] : headings,
+    // or 'content' in case you consume from API
+
+    readingTime: remarkPluginFrontmatter?.readingTime,
+  };
+};
+
+export const publishedEntries = () =>
+  getCollection('posts', ({ data }) => !data.draft && (!data.password || includeProtectedPosts));
+
+const load = async function (): Promise<Array<Post>> {
+  const posts = await publishedEntries();
+  const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
+
+  return (await Promise.all(normalizedPosts)).sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf());
+};
+
+let postsPromise: Promise<Post[]> | undefined;
+
+/** */
+export const isBlogEnabled = APP_BLOG.isEnabled;
+export const isRelatedPostsEnabled = APP_BLOG.isRelatedPostsEnabled;
+export const isBlogListRouteEnabled = APP_BLOG.list.isEnabled;
+export const isBlogPostRouteEnabled = APP_BLOG.post.isEnabled;
+export const isBlogCategoryRouteEnabled = APP_BLOG.category.isEnabled;
+export const isBlogTagRouteEnabled = APP_BLOG.tag.isEnabled;
+
+export const blogListRobots = APP_BLOG.list.robots;
+export const blogPostRobots = APP_BLOG.post.robots;
+export const blogCategoryRobots = APP_BLOG.category.robots;
+export const blogTagRobots = APP_BLOG.tag.robots;
+
+export const blogPostsPerPage = APP_BLOG?.postsPerPage;
+
+/** */
+export const fetchPosts = (): Promise<Array<Post>> => {
+  // Concurrent pages must agree on the image selected for each post.
+  if (import.meta.env.DEV) return load();
+  postsPromise ??= load().catch((error: unknown) => {
+    postsPromise = undefined;
+    throw error;
+  });
+  return postsPromise;
+};
+
+/** */
+export const findPostsBySlugs = async (slugs: Array<string>): Promise<Array<Post>> => {
+  if (!Array.isArray(slugs)) return [];
+
+  const posts = await fetchPosts();
+
+  return slugs.reduce(function (r: Array<Post>, slug: string) {
+    posts.some(function (post: Post) {
+      return slug === post.slug && r.push(post);
+    });
+    return r;
+  }, []);
+};
+
+/** */
+export const findPostsByIds = async (ids: Array<string>): Promise<Array<Post>> => {
+  if (!Array.isArray(ids)) return [];
+
+  const posts = await fetchPosts();
+
+  return ids.reduce(function (r: Array<Post>, id: string) {
+    posts.some(function (post: Post) {
+      return id === post.id && r.push(post);
+    });
+    return r;
+  }, []);
+};
+
+/** */
+export const findLatestPosts = async ({ count }: { count?: number }): Promise<Array<Post>> => {
+  const _count = count || 4;
+  const posts = await fetchPosts();
+
+  return posts ? posts.slice(0, _count) : [];
+};
+
+/** */
+export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
+  if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
+  return paginate(await fetchPosts(), {
+    pageSize: blogPostsPerPage,
+  });
+};
+
+/** */
+export const getStaticPathsBlogPost = async () => {
+  if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
+  return (await fetchPosts()).flatMap((post) => ({
+    params: {
+      slug: post.slug,
+    },
+    props: { post },
+  }));
+};
+
+/** */
+export async function getRelatedPosts(originalPost: Post, maxResults: number = 4): Promise<Post[]> {
+  const allPosts = await fetchPosts();
+  const originalTagsSet = new Set(originalPost.tags ? originalPost.tags.map((tag) => tag.slug) : []);
+
+  const postsWithScores = allPosts.reduce((acc: { post: Post; score: number }[], iteratedPost: Post) => {
+    if (iteratedPost.slug === originalPost.slug) return acc;
+
+    let score = 0;
+    if (iteratedPost.category && originalPost.category && iteratedPost.category.slug === originalPost.category.slug) {
+      score += 5;
+    }
+
+    if (iteratedPost.tags) {
+      iteratedPost.tags.forEach((tag) => {
+        if (originalTagsSet.has(tag.slug)) {
+          score += 1;
+        }
+      });
+    }
+
+    acc.push({ post: iteratedPost, score });
+    return acc;
+  }, []);
+
+  postsWithScores.sort((a, b) => b.score - a.score);
+
+  const selectedPosts: Post[] = [];
+  let i = 0;
+  while (selectedPosts.length < maxResults && i < postsWithScores.length) {
+    selectedPosts.push(postsWithScores[i].post);
+    i++;
+  }
+
+  return selectedPosts;
+}
