@@ -1,0 +1,77 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import Grid from '@/components/pages/bangumi/BangumiGrid.svelte';
+import { siteConfig } from '@/config/siteConfig';
+import { i18n } from '@i18n/translation';
+import Key from '@i18n/i18nKey';
+import { filterNsfw, isBangumiNsfw } from '@/utils/nsfw-utils';
+import type { UserSubjectCollection } from '@/types/bangumi';
+if (!siteConfig.pages.bangumi) return Astro.redirect('/404.html');
+const settings = siteConfig.bangumi;
+const username = settings?.userId?.trim();
+const apiUrl = settings?.apiUrl || 'https://api.bangumi.one';
+const subjectBaseUrl = settings?.subjectBaseUrl || 'https://bgm.tv/subject/';
+const nsfw = settings?.nsfw ?? 'off';
+const categories = { book: true, anime: true, music: true, game: true, real: false, ...settings?.categories };
+const categoryOrder = settings?.categoryOrder ?? [];
+const pagination = { limit: 50, delay: 50, maxTotal: 1000 };
+const types = {
+  book: [1, Key.bangumiCategoryBook],
+  anime: [2, Key.bangumiCategoryAnime],
+  music: [3, Key.bangumiCategoryMusic],
+  game: [4, Key.bangumiCategoryGame],
+  real: [6, Key.bangumiCategoryReal],
+} as const;
+const live = settings?.mode === 'dynamic';
+const entries: Record<string, UserSubjectCollection[]> = {};
+const tabs: { id: string; name: string; count: number }[] = [];
+let failed = false;
+if (username && !live) {
+  try {
+    for (const key of new Set([...categoryOrder, ...(Object.keys(types) as (keyof typeof types)[])])) {
+      if (!categories[key]) continue;
+      const [subjectType, label] = types[key];
+      const items: UserSubjectCollection[] = [];
+      for (let offset = 0; offset < pagination.maxTotal; offset += pagination.limit) {
+        const url = new URL('/v0/users/' + encodeURIComponent(username) + '/collections', apiUrl);
+        url.search = new URLSearchParams({
+          subject_type: String(subjectType),
+          limit: String(pagination.limit),
+          offset: String(offset),
+        }).toString();
+        const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error('Bangumi HTTP ' + response.status);
+        const batch: UserSubjectCollection[] = (await response.json()).data;
+        items.push(...batch);
+        if (batch.length < pagination.limit) break;
+        await new Promise((done) => setTimeout(done, pagination.delay));
+      }
+      entries[key] = filterNsfw(items, nsfw, isBangumiNsfw);
+      if (entries[key].length) tabs.push({ id: key, name: i18n(label), count: entries[key].length });
+    }
+  } catch {
+    failed = true;
+  }
+}
+---
+
+<Layout title="番组计划" description={i18n(Key.bangumiSubtitle)} wide>
+  <div class="collection-grid">
+    {
+      !username ? (
+        <p class="section-empty">还没有配置番组计划账号。</p>
+      ) : live ? (
+        <Grid
+          client:load
+          {subjectBaseUrl}
+          {nsfw}
+          fetchConfig={{ username, apiUrl, categories, categoryOrder, pagination, nsfw }}
+        />
+      ) : failed || tabs.length === 0 ? (
+        <p class="section-empty">{i18n(failed ? Key.bangumiFetchError : Key.bangumiNoData)}</p>
+      ) : (
+        <Grid client:load {tabs} initialActiveTab={tabs[0].id} bangumiData={entries} {subjectBaseUrl} {nsfw} />
+      )
+    }
+  </div>
+</Layout>

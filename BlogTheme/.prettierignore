@@ -1,0 +1,8 @@
+dist
+node_modules
+.github
+.changeset
+# Article bodies stay identical to the author's Markdown.
+src/content/posts/**/*
+licenses/
+.astro/

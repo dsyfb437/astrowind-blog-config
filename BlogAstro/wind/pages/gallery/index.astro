@@ -1,0 +1,53 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import FilterList from '~site/components/sections/FilterList.astro';
+import { albums } from '~site/utils/albums';
+import { getPermalink } from '~/utils/permalinks';
+import { siteConfig } from '@/config/siteConfig';
+import { i18n } from '@i18n/translation';
+import Key from '@i18n/i18nKey';
+if (!siteConfig.pages.gallery) return Astro.redirect('/404.html');
+const items = albums();
+const tags = [...new Set(items.flatMap((a) => a.tags ?? []))].sort();
+---
+
+<Layout title="相册" description={i18n(Key.galleryDescription)} wide>
+  {
+    items.length ? (
+      <FilterList
+        label="搜索相册、标签或地点"
+        choices={tags.map((tag) => ({ value: tag, label: tag }))}
+        emptyText="没有找到匹配的相册。"
+      >
+        <ul class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((album) => (
+            <li
+              data-tags={JSON.stringify(album.tags)}
+              data-search-item={[album.name, album.description, album.location, ...(album.tags ?? [])].join(' ')}
+            >
+              <a class="block group" href={getPermalink('gallery/' + album.id)}>
+                {album.cover && (
+                  <img
+                    alt=""
+                    loading="lazy"
+                    class="mb-3 w-full rounded-lg aspect-[4/3] object-cover"
+                    src={album.cover}
+                  />
+                )}
+                <strong class="group-hover:text-link">{album.name}</strong>
+                <span class="section-note">
+                  {[album.date, album.location, album.photos.length + ' 张', album.password && '需密码']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {album.description && <p>{album.description}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </FilterList>
+    ) : (
+      <p class="section-empty">暂时还没有相册。</p>
+    )
+  }
+</Layout>

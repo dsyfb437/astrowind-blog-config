@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { siteConfig } from '@/config/siteConfig';
+type Props = HTMLAttributes<'a'>;
+const { href, ...props } = Astro.props;
+const url = href && new URL(String(href), siteConfig.site_url);
+const destination =
+  url && url.origin === new URL(siteConfig.site_url).origin ? url.pathname + url.search + url.hash : href;
+---
+
+<a href={destination} {...props}><slot /></a>

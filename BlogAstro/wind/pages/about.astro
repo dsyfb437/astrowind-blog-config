@@ -1,0 +1,17 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import About from '@/content/spec/about.mdx';
+import SiteLink from '~site/components/sections/SiteLink.astro';
+---
+
+<Layout title="关于" bodyHeading>
+  <div class="about-body section-prose prose dark:prose-invert" data-pagefind-body>
+    <About components={{ a: SiteLink }} />
+  </div>
+</Layout>
+<script>
+  // The shared author showcase refreshes its cached stats on Firefly's navigation event.
+  document.addEventListener('astro:page-load', () => {
+    if (document.querySelector('.about-body')) document.dispatchEvent(new Event('firefly:page:loaded'));
+  });
+</script>

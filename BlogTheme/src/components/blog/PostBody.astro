@@ -1,0 +1,225 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { Icon } from 'astro-icon/components';
+import 'rehype-callouts/theme/github';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter((heading) => heading.slug);
+const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
+---
+
+<aw-post-body class="mt-8">
+  {
+    headings.length > 0 && (
+      <nav class="post-outline" aria-label="本文目录" data-pagefind-ignore>
+        <details>
+          <summary>
+            <Icon name="tabler:list" class="size-4" aria-hidden="true" />
+            本文目录
+            <Icon name="tabler:chevron-down" class="outline-chevron size-4" aria-hidden="true" />
+          </summary>
+          <ul>
+            {headings.map(({ slug, depth, text }) => (
+              <li style={`--level: ${depth - topLevel}`}>
+                <a href={`#${encodeURIComponent(slug)}`}>{text || slug}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+    )
+  }
+  <div
+    class="post-prose mx-auto w-full min-w-0 max-w-3xl px-6 prose lg:prose-xl dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg prose-headings:scroll-mt-[80px] prose-li:my-0"
+  >
+    <div data-pagefind-body><slot /></div>
+  </div>
+  <span class="link-status" role="status" aria-atomic="true" data-pagefind-ignore></span>
+</aw-post-body>
+
+<style>
+  aw-post-body {
+    display: block;
+  }
+  .post-prose {
+    overflow-wrap: anywhere;
+  }
+  .post-outline {
+    max-inline-size: 48rem;
+    margin: 0 auto 2rem;
+    padding-inline: 1.5rem;
+    color: var(--aw-color-text-muted);
+    font-size: 0.875rem;
+  }
+  .post-outline summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.625rem;
+    border-block-end: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    color: var(--aw-color-text-default);
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .post-outline summary::-webkit-details-marker {
+    display: none;
+  }
+  .outline-chevron {
+    margin-inline-start: auto;
+    color: var(--aw-color-text-muted);
+  }
+  details[open] .outline-chevron {
+    transform: rotate(180deg);
+  }
+  .post-outline ul {
+    margin-block-start: 0.5rem;
+  }
+  .post-outline li {
+    padding-inline-start: calc(var(--level) * 0.75rem);
+  }
+  .post-outline a {
+    display: block;
+    width: fit-content;
+    padding-block: 0.275rem;
+    overflow-wrap: anywhere;
+  }
+  .post-outline a:hover {
+    color: var(--aw-color-text-heading);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .post-outline :is(a, summary):focus-visible,
+  .post-prose :global(summary:focus-visible),
+  .post-prose :global(.heading-permalink:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 0.2rem;
+  }
+  .post-prose :global(.heading-permalink) {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: 0.05em;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    margin-inline-start: 0.15em;
+    color: var(--aw-color-text-muted);
+    font-size: 0.7em;
+    font-weight: 500;
+    text-decoration: none;
+    user-select: none;
+  }
+  .post-prose :global(.heading-permalink)::before {
+    content: '#';
+  }
+  .post-prose :global(.callout) {
+    margin-block: 1.5em;
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: color-mix(in srgb, var(--rc-color-light, currentColor) 5%, transparent);
+  }
+  .post-prose :global(.callout-title) {
+    align-items: center;
+    min-height: 2rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .post-prose :global(.callout-fold-icon) {
+    margin-inline-start: auto;
+  }
+  .post-prose :global(.expressive-code) {
+    margin-block: 1.5em;
+    min-width: 0;
+  }
+  @media (hover: hover) {
+    .post-prose :global(.heading-permalink) {
+      opacity: 0;
+    }
+    .post-prose :global(:is(h1, h2, h3, h4, h5, h6):is(:hover, :focus-within, :target) > .heading-permalink) {
+      opacity: 1;
+    }
+  }
+  .link-status {
+    position: fixed;
+    inset-inline: 1rem;
+    bottom: 1.25rem;
+    z-index: 50;
+    width: fit-content;
+    margin-inline: auto;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    background: var(--aw-color-text-default);
+    color: var(--aw-color-bg-page);
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+  .link-status:empty {
+    opacity: 0;
+  }
+  @media (min-width: 72rem) {
+    aw-post-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 48rem) minmax(0, 1fr);
+    }
+    .post-prose {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .post-outline {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+      position: sticky;
+      top: 5.5rem;
+      max-height: calc(100dvh - 7rem);
+      margin: 0;
+      max-inline-size: 15rem;
+      overflow-y: auto;
+    }
+  }
+</style>
+
+<script>
+  class PostBody extends HTMLElement {
+    private wide = matchMedia('(min-width: 72rem)');
+    private timer?: number;
+    private syncOutline = () => {
+      const details = this.querySelector<HTMLDetailsElement>('.post-outline details');
+      if (details) details.open = this.wide.matches;
+    };
+
+    private onClick = async (event: MouseEvent) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+      if (link.closest('.post-outline') && !this.wide.matches) link.closest('details')?.removeAttribute('open');
+      if (!link.classList.contains('heading-permalink')) return;
+
+      const status = this.querySelector<HTMLElement>('[role="status"]')!;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = '小节链接已复制';
+      } catch {
+        status.textContent = '已定位到小节，可复制地址栏链接';
+      }
+      clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => {
+        status.textContent = '';
+      }, 2400);
+    };
+
+    connectedCallback() {
+      this.syncOutline();
+      this.wide.addEventListener('change', this.syncOutline);
+      this.addEventListener('click', this.onClick);
+    }
+    disconnectedCallback() {
+      this.wide.removeEventListener('change', this.syncOutline);
+      this.removeEventListener('click', this.onClick);
+      clearTimeout(this.timer);
+    }
+  }
+  if (!customElements.get('aw-post-body')) customElements.define('aw-post-body', PostBody);
+</script>

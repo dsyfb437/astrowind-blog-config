@@ -1,0 +1,40 @@
+---
+import IndexLayout from '~/layouts/SectionLayout.astro';
+import { fetchPosts } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
+
+export function getStaticPaths() {
+  return [
+    { params: { taxonomy: 'categories' }, props: { title: '分类', type: 'category' as const } },
+    { params: { taxonomy: 'tags' }, props: { title: '标签', type: 'tag' as const } },
+  ];
+}
+
+const { title, type } = Astro.props;
+const counts = new Map<string, number>();
+for (const post of await fetchPosts()) {
+  const names = type === 'category' ? [post.category?.title || '未分类'] : (post.tags?.map((tag) => tag.title) ?? []);
+  for (const name of new Set(names)) counts.set(name, (counts.get(name) ?? 0) + 1);
+}
+const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare(b, 'zh-CN'));
+---
+
+<IndexLayout title={title}>
+  <ul class="grid gap-x-10 sm:grid-cols-2">
+    {
+      topics.map(([name, count]) => (
+        <li class="border-b border-gray-200 dark:border-slate-700">
+          <a
+            class="flex items-baseline justify-between gap-4 py-4 font-medium hover:text-link"
+            href={getPermalink(name, type)}
+          >
+            <>
+              <span>{name}</span>
+              <span class="text-sm font-normal tabular-nums text-muted">{count} 篇</span>
+            </>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</IndexLayout>

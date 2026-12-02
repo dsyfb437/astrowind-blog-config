@@ -1,0 +1,32 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Headline from '~/components/blog/Headline.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import { getHomePermalink } from '~/utils/permalinks';
+import '~/assets/styles/sections.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+  bodyHeading?: boolean;
+  parent?: { text: string; href: string };
+}
+const { title, description, wide = false, bodyHeading = false, parent } = Astro.props;
+const crumbs = [{ text: '主页', href: getHomePermalink() }, ...(parent ? [parent] : []), { text: title }];
+---
+
+<Layout metadata={{ title, description }}>
+  <Breadcrumbs bar items={crumbs} />
+  <section class:list={['site-section mx-auto px-6 py-12 sm:py-16 lg:py-20', wide ? 'max-w-5xl' : 'max-w-3xl']}>
+    {
+      !bodyHeading && (
+        <Headline>
+          {title}
+          <Fragment slot="subtitle">{description}</Fragment>
+        </Headline>
+      )
+    }
+    <slot />
+  </section>
+</Layout>

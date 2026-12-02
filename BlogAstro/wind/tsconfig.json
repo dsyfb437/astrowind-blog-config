@@ -1,0 +1,17 @@
+{
+  "extends": "../../BlogTheme/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["../../BlogTheme/src/*"],
+      "~site/*": ["./*"],
+      "@/*": ["../src/*"],
+      "@i18n/*": ["../src/i18n/*"],
+      "@utils/*": ["../src/utils/*"],
+      "@components/*": ["../src/components/*"],
+      "@constants/*": ["../src/constants/*"],
+      "@assets/*": ["../src/assets/*"]
+    }
+  },
+  "include": ["../../BlogTheme/.astro/types.d.ts", "../../BlogTheme/src/**/*", "../../BlogTheme/vendor/**/*", "./**/*"]
+}

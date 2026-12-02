@@ -1,0 +1,56 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '~/layouts/SectionLayout.astro';
+import Feed from '@/components/pages/dynamic/DynamicFeed.svelte';
+import Gallery from '@/components/pages/dynamic/DynamicGallery.astro';
+import Comments from '@/components/pages/dynamic/DynamicInlineComments.astro';
+import { commentConfig, dynamicConfig, siteConfig } from '@/config';
+import { i18n } from '@i18n/translation';
+import Key from '@i18n/i18nKey';
+import { getPermalink } from '~/utils/permalinks';
+import '@fancyapps/ui/dist/fancybox/fancybox.css';
+import '@/styles/pages/dynamic.css';
+if (!siteConfig.pages.dynamic) return Astro.redirect('/404.html');
+const source = dynamicConfig.apiUrl || '/api/dynamic.json';
+---
+
+<Layout title={dynamicConfig.title || '动态'} description={dynamicConfig.description || i18n(Key.dynamicDescription)}>
+  <section class="page-shell memo-feed">
+    <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto]">
+      <label class="section-search"
+        ><Icon name="tabler:search" class="size-5" aria-hidden="true" /><input
+          type="search"
+          data-dynamic-search
+          placeholder="搜索动态"
+          aria-label="搜索动态"
+        /></label
+      >
+      <select class="section-select" data-year-select aria-label="年份"
+        ><option value="all">{i18n(Key.dynamicAllYears)}</option></select
+      >
+    </div>
+    <Feed
+      client:load
+      {source}
+      itemsPerPage={Math.max(1, dynamicConfig.itemsPerPage ?? 10)}
+      showComments={dynamicConfig.showComment !== false && commentConfig.type !== 'none'}
+      emptyText={i18n(Key.dynamicEmpty)}
+      noResultsText={i18n(Key.dynamicNoResults)}
+      loadingText={i18n(Key.dynamicLoading)}
+      allYearsText={i18n(Key.dynamicAllYears)}
+      timezone={siteConfig.timezone || 'UTC'}
+      memos={dynamicConfig.memos}
+    />
+    <template data-dynamic-item-template>
+      <article data-dynamic-entry class="section-row scroll-mt-20">
+        <div class="mb-3 flex gap-3 flex-wrap items-baseline text-sm text-muted">
+          <a data-dynamic-permalink class="hover:text-link"><time data-dynamic-time></time></a>
+          <span data-dynamic-location hidden><span data-dynamic-location-text></span></span>
+          <span data-dynamic-pinned hidden>置顶</span>
+        </div>
+        <div class="section-prose prose dark:prose-invert" data-dynamic-content></div>
+        <Gallery sourceId="dynamic-template-content" /><Comments src={getPermalink('dynamic/comments')} />
+      </article>
+    </template>
+  </section>
+</Layout>

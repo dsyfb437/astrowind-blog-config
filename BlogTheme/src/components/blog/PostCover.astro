@@ -1,0 +1,58 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Image from '~/components/common/Image.astro';
+
+type Props = ComponentProps<typeof Image> & { fallbacks?: string[] };
+const { fallbacks, ...image } = Astro.props;
+---
+
+{
+  fallbacks && typeof image.src === 'string' ? (
+    <img
+      src={image.src}
+      width={image.width}
+      height={image.height}
+      alt={image.alt}
+      class:list={[image.class, 'object-cover']}
+      style={{ aspectRatio: `${image.width} / ${image.height}` }}
+      loading={image.loading}
+      fetchpriority={image.fetchpriority}
+      decoding={image.decoding}
+      referrerpolicy="no-referrer"
+      data-cover-fallbacks={fallbacks.join(' ')}
+    />
+  ) : (
+    <Image {...image} />
+  )
+}
+
+<script>
+  function retryBrokenCover(image: HTMLImageElement) {
+    const sources = image.dataset.coverFallbacks;
+    if (sources === undefined || !image.complete || image.naturalWidth > 0) return;
+
+    const [next, ...remaining] = sources.split(' ');
+    if (next) {
+      image.dataset.coverFallbacks = remaining.join(' ');
+      image.src = next;
+    } else {
+      delete image.dataset.coverFallbacks;
+      image.style.opacity = '0';
+    }
+  }
+
+  document.addEventListener(
+    'error',
+    (event) => {
+      if (event.target instanceof HTMLImageElement) retryBrokenCover(event.target);
+    },
+    true
+  );
+
+  // A cached image can finish before this module runs or before a page transition completes.
+  function retryLoadedCovers() {
+    document.querySelectorAll<HTMLImageElement>('img[data-cover-fallbacks]').forEach(retryBrokenCover);
+  }
+  retryLoadedCovers();
+  document.addEventListener('astro:page-load', retryLoadedCovers);
+</script>

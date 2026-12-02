@@ -1,0 +1,16 @@
+import type { APIContext } from 'astro';
+import { SITE, METADATA } from 'astrowind:config';
+import { fullFeed, buildAtomFeed } from '~/utils/feed';
+export async function GET({ site }: APIContext) {
+  if (!site) throw new Error('Configure site.site before building the feeds.');
+  const origin = site;
+  const xml = buildAtomFeed({
+    site: origin,
+    title: SITE.name,
+    subtitle: METADATA.description || SITE.name,
+    authorName: SITE.name,
+    generator: 'Astro',
+    entries: await fullFeed(origin),
+  });
+  return new Response(xml, { headers: { 'Content-Type': 'application/atom+xml; charset=utf-8' } });
+}

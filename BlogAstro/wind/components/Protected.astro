@@ -1,0 +1,10 @@
+---
+import EncryptedContent from '@/components/features/EncryptedContent.astro';
+interface Props {
+  password: string;
+  slug: string;
+  hint?: string;
+}
+---
+
+<EncryptedContent {...Astro.props}><slot /></EncryptedContent>

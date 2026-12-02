@@ -1,0 +1,54 @@
+site:
+  name: azusaaa
+  site: 'https://azusaaa.com'
+  base: '/'
+  trailingSlash: true
+
+metadata:
+  title:
+    default: azusaaa
+    template: '%s — azusaaa'
+  description: '一些乱七八糟的笔记'
+  robots:
+    index: true
+    follow: true
+  openGraph:
+    site_name: azusaaa
+    type: website
+
+i18n:
+  language: zh-CN
+  textDirection: ltr
+
+apps:
+  blog:
+    isEnabled: true
+    postsPerPage: 8
+    # build 在构建时为每篇文章选图，refresh 在读者每次刷新时向图床选图。
+    randomCoverMode: build
+    post:
+      isEnabled: true
+      permalink: '/posts/%slug%'
+      robots: { index: true }
+    list:
+      isEnabled: true
+      pathname: '/'
+      robots: { index: true }
+    category:
+      isEnabled: true
+      pathname: categories
+      robots: { index: true }
+    tag:
+      isEnabled: true
+      pathname: tags
+      robots: { index: true }
+    isRelatedPostsEnabled: true
+    relatedPostsCount: 4
+
+analytics:
+  vendors:
+    googleAnalytics:
+      id: null
+
+ui:
+  theme: system

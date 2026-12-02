@@ -1,0 +1,88 @@
+---
+import type { CommentService } from "@/types/commentConfig";
+
+interface Props {
+	services: CommentService[];
+	idPrefix: string;
+}
+
+const { services, idPrefix } = Astro.props;
+const names: Record<CommentService, string> = {
+	twikoo: "Twikoo",
+	giscus: "Giscus",
+	waline: "Waline",
+	artalk: "Artalk",
+	disqus: "Disqus",
+};
+---
+
+<firefly-comment-tabs>
+	{services.length > 1 && (
+		<div role="tablist" aria-label="评论系统" class="comment-tab-list">
+			{services.map((service, index) => (
+				<button
+					type="button"
+					role="tab"
+					id={`${idPrefix}-tab-${service}`}
+					aria-controls={`${idPrefix}-panel-${service}`}
+					aria-selected={index === 0 ? "true" : "false"}
+					tabindex={index === 0 ? 0 : -1}
+					data-comment-tab={service}
+				>{names[service]}</button>
+			))}
+		</div>
+	)}
+	<slot />
+</firefly-comment-tabs>
+
+<style>
+	firefly-comment-tabs { display: block; }
+	.comment-tab-list { display: flex; gap: .5rem; border-bottom: 1px solid var(--line-divider); margin-bottom: 1.5rem; }
+	[role="tab"] { padding: .65rem 1rem; border-bottom: 2px solid transparent; color: var(--text-50); font-weight: 500; transition: color .2s, border-color .2s; }
+	[role="tab"][aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+	[role="tab"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: .25rem; }
+</style>
+
+<script>
+	class CommentTabs extends HTMLElement {
+		private controller?: AbortController;
+
+		connectedCallback() {
+			this.controller?.abort();
+			this.controller = new AbortController();
+			const options = { signal: this.controller.signal };
+			const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-comment-tab]"));
+			const panels = Array.from(this.querySelectorAll<HTMLElement>("[data-comment-panel]"));
+			const activate = (service: string | undefined, focus = false) => {
+				for (const tab of tabs) {
+					const selected = tab.dataset.commentTab === service;
+					tab.setAttribute("aria-selected", String(selected));
+					tab.tabIndex = selected ? 0 : -1;
+					if (selected && focus) tab.focus();
+				}
+				for (const panel of panels) {
+					panel.hidden = panel.dataset.commentPanel !== service;
+					panel.inert = panel.hidden;
+					if (!panel.hidden) panel.dispatchEvent(new CustomEvent("firefly:comments:activate"));
+				}
+			};
+			for (const [index, tab] of tabs.entries()) {
+				tab.addEventListener("click", () => activate(tab.dataset.commentTab), options);
+				tab.addEventListener("keydown", (event) => {
+					let next = index;
+					if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+					else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+					else if (event.key === "Home") next = 0;
+					else if (event.key === "End") next = tabs.length - 1;
+					else return;
+					event.preventDefault();
+					activate(tabs[next]?.dataset.commentTab, true);
+				}, options);
+			}
+			activate(tabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.dataset.commentTab ?? panels[0]?.dataset.commentPanel);
+		}
+
+		disconnectedCallback() { this.controller?.abort(); }
+	}
+	if (!customElements.get("firefly-comment-tabs")) customElements.define("firefly-comment-tabs", CommentTabs);
+</script>

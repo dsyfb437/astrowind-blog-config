@@ -1,0 +1,45 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import InlineIcon from '~site/components/Icon.astro';
+import { siteConfig } from '@/config/siteConfig';
+
+const { logo, title } = siteConfig.navbar;
+const files = import.meta.glob<{ default: ImageMetadata }>('@/assets/images/logo/*', { eager: true });
+async function source(value: string) {
+  const image = Object.entries(files).find(([path]) => path.endsWith('/' + value))?.[1].default;
+  return image ? (await getImage({ src: image, width: 72, height: 72, format: 'webp' })).src : value;
+}
+---
+
+{
+  logo?.type === 'icon' ? (
+    <InlineIcon name={logo.value} class="size-8" aria-hidden="true" />
+  ) : (
+    logo && (
+      <>
+        <img
+          src={await source(logo.value)}
+          alt=""
+          width="36"
+          height="36"
+          class:list={['size-9 rounded-full object-cover', logo.valueDark && 'dark:hidden']}
+        />
+        {logo.valueDark && (
+          <img
+            src={await source(logo.valueDark)}
+            alt=""
+            width="36"
+            height="36"
+            class="hidden size-9 rounded-full object-cover dark:block"
+          />
+        )}
+      </>
+    )
+  )
+}
+<span
+  class="self-center ml-2 rtl:ml-0 rtl:mr-2 text-2xl md:text-xl font-bold text-gray-900 whitespace-nowrap dark:text-white"
+>
+  {title ?? siteConfig.title}
+</span>
