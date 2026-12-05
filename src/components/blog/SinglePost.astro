@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { APP_BLOG } from 'astrowind:config';
 
 import PostCover from '~/components/blog/PostCover.astro';
 import PostBody from '~/components/blog/PostBody.astro';
@@ -47,9 +48,13 @@ const showComments = post.commentsEnabled && commentsEnabled;
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline inline-block" href={getPermalink(post.category.title, 'category')}>
-                  {post.category.title}
-                </a>
+                {APP_BLOG.category.isEnabled ? (
+                  <a class="hover:underline inline-block" href={getPermalink(post.category.title, 'category')}>
+                    {post.category.title}
+                  </a>
+                ) : (
+                  post.category.title
+                )}
               </>
             )
           }

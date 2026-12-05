@@ -4,7 +4,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { load } from 'js-yaml';
 const root = path.resolve('dist');
-const config = load(readFileSync('site/config.yaml', 'utf8')).site;
+const { site: config, apps } = load(readFileSync('site/config.yaml', 'utf8'));
 const prefix = '/' + (config.base || '').split('/').filter(Boolean).join('/');
 const base = prefix === '/' ? '' : prefix;
 const origin = new URL(config.site).origin;
@@ -48,6 +48,13 @@ for (const file of [
   'api/allPostMeta.json',
 ]) {
   assert.ok(existsSync(path.join(root, file)), file);
+}
+for (const [setting, directory] of [
+  ['category', 'categories'],
+  ['tag', 'tags'],
+]) {
+  const enabled = apps?.blog?.[setting]?.isEnabled ?? true;
+  assert.equal(existsSync(path.join(root, directory, 'index.html')), enabled, '索引页开关 ' + setting);
 }
 const searchDir = path.join(root, 'pagefind');
 const searchEngines = readdirSync(searchDir).filter((name) => /^wasm\..+\.pagefind$/.test(name));

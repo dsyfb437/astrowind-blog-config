@@ -2,10 +2,14 @@
 import Layout from '~/layouts/SectionLayout.astro';
 import { SITE } from 'astrowind:config';
 import { profile, sectionTitles } from '~site/sections';
-import { getAsset, getPermalink } from '~/utils/permalinks';
+import { getAsset, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
 import { articleStats } from '~/utils/stats';
 import { daysSinceSiteStart } from '~/features/utils/site-stats';
 const stats = await articleStats();
+const cards = profile.cards.filter(({ href }) => {
+  const [pathname] = href.split(/[?#]/);
+  return !taxonomyPages.some((page) => !page.enabled && page.path === trimSlash(pathname));
+});
 ---
 
 <Layout title={sectionTitles.about}>
@@ -23,9 +27,9 @@ const stats = await articleStats();
     }
   </div>
   {
-    profile.cards.length > 0 && (
+    cards.length > 0 && (
       <div class="grid gap-4 sm:grid-cols-2 my-8">
-        {profile.cards.map((card) => (
+        {cards.map((card) => (
           <a
             href={getPermalink(card.href)}
             data-live-badge={card.live && (/^https?:/.test(card.live) ? card.live : getAsset(card.live))}

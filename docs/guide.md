@@ -32,6 +32,8 @@ site:
 
 要关掉一个栏目，从 `enabledSections` 列表移除它的键，再重新构建。菜单和该栏目的页面会一同移除。发布自己的博客时，也可以这样关闭 `guide`。
 
+分类和标签可以分别关闭。把 `site/config.yaml` 里的 `apps.blog.category.isEnabled` 或 `apps.blog.tag.isEnabled` 改成 `false`，重新构建后，对应的索引页和导航入口会移除，文章上的分类名或标签会显示为普通文字。
+
 ## 写第一篇文章
 
 在 `src/content/posts/` 新建 `hello.md`。开头两行 `---` 之间写文章信息，下面写正文。

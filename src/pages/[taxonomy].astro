@@ -1,13 +1,15 @@
 ---
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
-import { getPermalink } from '~/utils/permalinks';
+import { getPermalink, taxonomyPages } from '~/utils/permalinks';
 
 export function getStaticPaths() {
-  return [
-    { params: { taxonomy: 'categories' }, props: { title: '分类', type: 'category' as const } },
-    { params: { taxonomy: 'tags' }, props: { title: '标签', type: 'tag' as const } },
-  ];
+  return taxonomyPages
+    .filter((page) => page.enabled)
+    .map(({ path, title, type }) => ({
+      params: { taxonomy: path },
+      props: { title, type },
+    }));
 }
 
 const { title, type } = Astro.props;

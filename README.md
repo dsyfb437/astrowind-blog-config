@@ -22,7 +22,7 @@
   </picture>
 </a>
 
-[手机端预览](./docs/preview/mobile.webp)
+[文章页预览](./docs/preview/article.webp) · [手机端预览](./docs/preview/mobile.webp)
 
 ## 功能
 

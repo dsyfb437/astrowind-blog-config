@@ -16,7 +16,7 @@
   </picture>
 </a>
 
-[Mobile preview](./docs/preview/mobile.webp)
+[Article preview](./docs/preview/article.webp) · [Mobile preview](./docs/preview/mobile.webp)
 
 ## Features
 

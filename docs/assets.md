@@ -8,7 +8,7 @@
 | `public/media/evening.webp`            | 16∶9 的街景封面、相册                     |
 | `src/content/posts/images/street.webp` | 同一街景的 3∶2 裁切，供 Markdown 插图使用 |
 
-`public/media/code-block.webp` 截取自《Markdown 扩展写法》里的 CSS 代码块。桌面和手机首页截图在 `docs/preview/`。
+`public/media/code-block.webp` 截取自《Markdown 扩展写法》里的 CSS 代码块。桌面和手机首页、文章正文的截图在 `docs/preview/`。
 
 书桌封面的 ImageGen 提示词如下。
 

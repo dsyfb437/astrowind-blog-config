@@ -23,6 +23,11 @@ export const cleanSlug = (text = '') =>
 
 export const BLOG_BASE = cleanSlug(APP_BLOG?.list?.pathname);
 
+export const taxonomyPages = [
+  { type: 'category', path: 'categories', title: '分类', enabled: APP_BLOG.category.isEnabled },
+  { type: 'tag', path: 'tags', title: '标签', enabled: APP_BLOG.tag.isEnabled },
+] as const;
+
 export const POST_PERMALINK_PATTERN = trimSlash(APP_BLOG?.post?.permalink || `${BLOG_BASE}/%slug%`);
 
 /** */

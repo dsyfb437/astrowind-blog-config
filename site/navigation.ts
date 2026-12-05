@@ -1,4 +1,4 @@
-import { getAsset, getPermalink } from '~/utils/permalinks';
+import { getAsset, getPermalink, taxonomyPages } from '~/utils/permalinks';
 import { enabledSections, sectionTitles, type Section } from './sections';
 
 const link = (text: string, path: string) => ({ text, href: getPermalink(path) });
@@ -13,7 +13,11 @@ export const headerData = {
     link('首页', '/'),
     {
       text: '文章',
-      links: [link('归档', 'archive'), link('分类', 'categories'), link('标签', 'tags'), link('系列', 'series')],
+      links: [
+        link('归档', 'archive'),
+        ...taxonomyPages.filter((page) => page.enabled).map(({ title, path }) => link(title, path)),
+        link('系列', 'series'),
+      ],
     },
     ...group('社交', ['friends', 'guestbook']),
     ...group('我的', ['dynamic', 'projects', 'gallery', 'bangumi', 'booknav']),
