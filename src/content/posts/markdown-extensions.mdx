@@ -1,0 +1,83 @@
+---
+title: Markdown 扩展写法
+published: 2026-12-04
+updated: 2026-12-05
+description: 在文章里写提示框、高亮一行代码，或用 MDX 嵌入组件。
+category: 写作
+tags: [Markdown, MDX]
+series: 写作指南
+seriesOrder: 2
+image: /media/code-block.webp
+imageAlt: 带文件名和高亮行的 CSS 代码块
+---
+
+import ReadingPreview from '~/components/examples/ReadingPreview.astro';
+
+## 提示框
+
+```markdown
+:::note[图片路径]
+`./images/` 从当前文章所在的目录算起。
+:::
+```
+
+:::note[图片路径]
+`./images/` 从当前文章所在的目录算起。
+:::
+
+:::tip[复制小节链接]
+点击小节标题旁的井号，就可以把这一段发给别人。
+:::
+
+## 高亮一行代码
+
+在代码围栏开头写 `css title="article.css" {3}`。语言名决定语法高亮，文件名会出现在代码块顶部，花括号里的数字是要标出的行号。
+
+```css title="article.css" {3}
+article {
+  max-width: 65ch;
+  line-height: 1.75;
+  margin-inline: auto;
+}
+```
+
+## 长代码折叠
+
+默认从 15 行开始折叠，先显示前 8 行。展开下面的样式可以看到图注部分。复制按钮会复制整段代码。
+
+```css title="figure.css"
+figure {
+  max-width: 42rem;
+  margin: 2rem auto;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+```
+
+要让某个代码块一直展开，在语言名后加 `nocollapse`。全站的行数和配色在 `site/code.ts`。
+
+## 在 MDX 中使用组件
+
+把文章保存为 `.mdx`，在开头引入组件，就可以在正文中使用它。下面是同一段引文的三种字号。
+
+<ReadingPreview>庭下如积水空明，水中藻荇交横，盖竹柏影也。</ReadingPreview>
+
+苏轼《记承天寺夜游》。[原文](https://zh.wikisource.org/wiki/記承天寺夜遊)
+
+```mdx
+import ReadingPreview from '~/components/examples/ReadingPreview.astro';
+
+<ReadingPreview>在这里写要试读的文字。</ReadingPreview>
+```

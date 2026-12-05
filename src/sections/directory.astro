@@ -1,0 +1,46 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import Filter from '~site/components/sections/FilterList.astro';
+import Comments from '~site/components/sections/Comments.astro';
+import { commentsEnabled } from '~site/settings';
+import { directory, sectionTitles } from '~site/sections';
+import { getPermalink } from '~/utils/permalinks';
+const key = Astro.url.pathname.split('/').filter(Boolean).at(-1) === 'friends' ? 'friends' : 'booknav';
+const items = directory[key],
+  title = sectionTitles[key];
+const groups = [...new Set(items.map((item) => item.group))];
+---
+
+<Layout {title} wide>
+  <Filter
+    label={'搜索' + title}
+    choices={groups.map((value) => ({ value, label: value }))}
+    emptyText="没有匹配的条目。"
+  >
+    <ul class="section-directory">
+      {
+        items.map((item) => (
+          <li
+            data-search-item={[item.title, item.description, item.url].join(' ')}
+            data-tags={JSON.stringify([item.group])}
+          >
+            <a class="section-entry" href={item.url} target="_blank" rel="noreferrer">
+              <>
+                <span class="section-avatar" aria-hidden="true">
+                  {item.title.slice(0, 1)}
+                </span>
+                <span>
+                  <>
+                    <strong>{item.title}</strong>
+                    <span class="section-note">{item.description}</span>
+                  </>
+                </span>
+              </>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Filter>
+  {key === 'friends' && commentsEnabled && <Comments path={getPermalink('friends')} {title} lazy />}
+</Layout>

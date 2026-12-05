@@ -1,3 +1,4 @@
+import { demoComments } from './sections';
 import { giscus, randomCoverProviders, twikoo } from './services';
 
 export const license = {
@@ -10,7 +11,7 @@ export type CommentService = 'twikoo' | 'giscus';
 export const commentServices: CommentService[] = [];
 if (twikoo.envId) commentServices.push('twikoo');
 if (giscus.repo && giscus.repoId && giscus.category && giscus.categoryId) commentServices.push('giscus');
-export const commentsEnabled = commentServices.length > 0;
+export const commentsEnabled = commentServices.length > 0 || demoComments;
 
 export function coverSources(cover: string, id: string): string[] {
   if (cover !== 'api') return [];
@@ -22,4 +23,4 @@ export function coverSources(cover: string, id: string): string[] {
   });
 }
 
-export const includeProtectedPosts = false;
+export const includeProtectedPosts = true;

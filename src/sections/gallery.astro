@@ -1,0 +1,35 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import Filter from '~site/components/sections/FilterList.astro';
+import { albums } from '~site/sections';
+import { getPermalink, getAsset } from '~/utils/permalinks';
+const tags = [...new Set(albums.flatMap((a) => a.tags))];
+---
+
+<Layout title="相册" wide
+  ><Filter label="搜索相册" choices={tags.map((value) => ({ value, label: value }))} emptyText="没有匹配的相册。">
+    <ul class="grid gap-7 sm:grid-cols-2">
+      {
+        albums.map((a) => (
+          <li data-search-item={[a.title, ...a.tags].join(' ')} data-tags={JSON.stringify(a.tags)}>
+            <a href={getPermalink('gallery/' + a.slug)}>
+              {a.photos[0] && (
+                <img
+                  src={/^https?:/.test(a.photos[0].src) ? a.photos[0].src : getAsset(a.photos[0].src)}
+                  alt={a.photos[0].alt}
+                  width="800"
+                  height="450"
+                  class="w-full aspect-video object-cover rounded-lg"
+                />
+              )}
+              <h2 class="mt-4 text-xl font-bold">{a.title}</h2>
+              <p class="section-note">
+                {a.date} · {a.photos.length} 张
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Filter></Layout
+>

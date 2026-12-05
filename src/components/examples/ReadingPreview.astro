@@ -1,0 +1,91 @@
+<form class="reading-preview not-prose" aria-label="阅读样张">
+  <fieldset>
+    <legend class="sr-only">预览字号</legend>
+    <div class="toolbar">
+      <span aria-hidden="true">字号</span>
+      <div class="sizes">
+        {
+          [
+            { value: 'small', label: '小号' },
+            { value: 'standard', label: '标准' },
+            { value: 'large', label: '大号' },
+          ].map(({ value, label }) => (
+            <label>
+              <input class="sr-only" type="radio" name="reading-size" value={value} checked={value === 'standard'} />
+              <span>{label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </div>
+  </fieldset>
+  <div class="passage"><slot /></div>
+</form>
+
+<style>
+  .reading-preview {
+    --sample-size: 1.125rem;
+    margin-block: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 0.625rem;
+    color: var(--aw-color-text-default);
+    background: var(--aw-color-bg-page);
+  }
+  .reading-preview:has(input[value='small']:checked) {
+    --sample-size: 1rem;
+  }
+  .reading-preview:has(input[value='large']:checked) {
+    --sample-size: 1.375rem;
+  }
+  .reading-preview fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .toolbar,
+  .sizes {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .toolbar {
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+  }
+  .sizes {
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  .sizes span {
+    display: block;
+    cursor: pointer;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.3125rem;
+  }
+  .sizes input:checked + span {
+    font-weight: 600;
+    background: var(--aw-color-bg-page);
+    box-shadow: 0 1px 3px #0002;
+  }
+  .sizes input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .passage {
+    margin-block-start: 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    font-size: var(--sample-size);
+    line-height: 1.8;
+  }
+  .passage :global(p) {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+</style>

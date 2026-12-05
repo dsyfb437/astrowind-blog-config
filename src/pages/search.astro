@@ -7,6 +7,7 @@ const posts = (await fetchPosts()).map((post) => ({
   title: post.title,
   url: getPermalink(post.permalink, 'post'),
   excerpt: post.excerpt ?? '',
+  headings: post.headings.filter(({ slug }) => slug).map(({ text, slug }) => ({ text, slug })),
 }));
 ---
 
@@ -20,24 +21,97 @@ const posts = (await fetchPosts()).map((post) => ({
     <script type="application/json" is:inline set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
     <p class="my-5 text-sm text-muted" role="status" aria-live="polite"></p>
     <ul></ul>
-    <template
-      ><li class="section-row">
-        <a class="block text-lg font-semibold hover:text-link"></a><p class="section-note"></p>
-      </li></template
-    >
+    <template>
+      <li class="section-row">
+        <a class="block wrap-anywhere text-lg font-semibold hover:text-link"></a>
+        <p class="section-note" hidden></p>
+        <ul hidden aria-label="同页其他匹配小节" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"></ul>
+      </li>
+    </template>
   </aw-search>
 </Layout>
 <script>
-  interface Hit {
+  interface PageSummary {
     url: string;
     title: string;
     excerpt: string;
   }
-  interface Pagefind {
-    search(query: string): Promise<{
-      results: { data(): Promise<{ url: string; meta: { title?: string }; content: string; excerpt: string }> }[];
-    }>;
+  interface SectionHit {
+    slug: string;
+    text: string;
+    excerpt?: string;
   }
+  interface ListedPost extends PageSummary {
+    headings: SectionHit[];
+  }
+  interface SearchHit extends PageSummary {
+    atPageStart: boolean;
+    sections: Map<string, SectionHit>;
+  }
+  interface IndexedPage {
+    url: string;
+    meta: { title?: string };
+    content: string;
+    plain_excerpt: string;
+    sub_results: { title: string; anchor?: { id: string }; plain_excerpt: string }[];
+  }
+  interface Pagefind {
+    search(query: string): Promise<{ results: { data(): Promise<IndexedPage> }[] }>;
+  }
+  const pageKey = (path: string) => path.replace(/\/$/, '');
+  const titleKey = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+
+  function searchHits(query: string, posts: Map<string, ListedPost>, pages: IndexedPage[]) {
+    const matches = new Map<string, SearchHit>();
+    const needle = titleKey(query);
+    for (const [key, post] of posts) {
+      const title = titleKey(post.title);
+      const titleMatches = title.includes(needle);
+      const headings = post.headings
+        .filter(({ text }) => titleKey(text).includes(needle))
+        .sort((a, b) => Number(titleKey(b.text) === needle) - Number(titleKey(a.text) === needle));
+      if (!titleMatches && !headings.length) continue;
+      const exactHeading = headings.length > 0 && titleKey(headings[0].text) === needle;
+      matches.set(key, {
+        ...post,
+        atPageStart: titleMatches && (title === needle || !exactHeading),
+        sections: new Map(headings.map((heading) => [heading.slug, heading])),
+      });
+    }
+
+    // The Chinese index may match an English identifier on just one letter.
+    const identifier = /^[a-z0-9_]+$/i.test(query) ? query.toLowerCase() : '';
+    for (const page of pages) {
+      const url = new URL(page.url, location.origin);
+      if (url.origin !== location.origin) continue;
+      const key = pageKey(url.pathname);
+      const post = posts.get(key);
+      const title = post?.title || page.meta.title || url.pathname;
+      if (identifier && ![title, page.content].some((text) => text.toLowerCase().includes(identifier))) continue;
+      const hit: SearchHit = matches.get(key) ?? {
+        title,
+        url: post?.url ?? url.pathname,
+        excerpt: page.plain_excerpt,
+        atPageStart: titleKey(title).includes(needle),
+        sections: new Map(),
+      };
+      for (const section of page.sub_results) {
+        const slug = section.anchor?.id;
+        if (!slug || (hit.atPageStart && !hit.sections.has(slug))) continue;
+        // The dev server serves the last built index; an editor may since have renamed a heading.
+        if (import.meta.env.DEV && post && !post.headings.some((heading) => heading.slug === slug)) continue;
+        if (
+          identifier &&
+          ![section.title, section.plain_excerpt].some((text) => text.toLowerCase().includes(identifier))
+        )
+          continue;
+        hit.sections.set(slug, { slug, text: section.title, excerpt: section.plain_excerpt });
+      }
+      matches.set(key, hit);
+    }
+    return matches;
+  }
+
   class SiteSearch extends HTMLElement {
     private revision = 0;
     private index?: Promise<Pagefind>;
@@ -50,7 +124,8 @@ const posts = (await fetchPosts()).map((post) => ({
       const status = this.querySelector('[role=status]')!,
         list = this.querySelector('ul')!,
         template = this.querySelector('template')!;
-      const titles: Hit[] = JSON.parse(this.querySelector('script')!.textContent || '[]');
+      const posts: ListedPost[] = JSON.parse(this.querySelector('script')!.textContent || '[]');
+      const catalog = new Map(posts.map((post) => [pageKey(post.url), post]));
       this.listeners = new AbortController();
       const options = { signal: this.listeners.signal };
       const search = async () => {
@@ -62,45 +137,45 @@ const posts = (await fetchPosts()).map((post) => ({
           return;
         }
         status.textContent = '搜索中…';
-        const matches = new Map(
-          titles
-            .filter((post) => post.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
-            .map((post) => [post.url, post])
-        );
+        let pages: IndexedPage[] = [];
         let unavailable = false;
         try {
           this.index ??= import(/* @vite-ignore */ this.dataset.index!);
           const index = await this.index!,
             found = await index.search(query);
-          const details = await Promise.all(found.results.map((r) => r.data()));
-          // The Chinese index can match an English identifier on a single letter.
-          const identifier = /^[a-z0-9_]+$/i.test(query) ? query.toLowerCase() : '';
-          for (const row of details) {
-            const url = new URL(row.url, location.origin);
-            if (url.origin !== location.origin || matches.has(url.pathname)) continue;
-            if (
-              identifier &&
-              ![row.meta.title || '', row.content].some((text) => text.toLowerCase().includes(identifier))
-            )
-              continue;
-            const excerpt = new DOMParser().parseFromString(row.excerpt, 'text/html').body.textContent || '';
-            matches.set(url.pathname, { url: url.pathname, title: row.meta.title || url.pathname, excerpt });
-          }
+          pages = await Promise.all(found.results.map((result) => result.data()));
         } catch {
           unavailable = true;
           this.index = undefined;
         }
         if (ticket !== this.revision || !this.isConnected) return;
+        const matches = searchHits(query, catalog, pages);
         for (const row of matches.values()) {
           const fragment = template.content.cloneNode(true) as DocumentFragment;
           const a = fragment.querySelector('a')!;
-          a.href = row.url;
-          a.textContent = row.title;
-          fragment.querySelector('p')!.textContent = row.excerpt;
+          const others = Array.from(row.sections.values());
+          const primary = row.atPageStart ? undefined : others.shift();
+          const sectionUrl = (slug: string) => row.url + '#' + encodeURIComponent(slug);
+          a.href = primary ? sectionUrl(primary.slug) : row.url;
+          a.textContent = primary ? row.title + ' · ' + primary.text : row.title;
+          const excerpt = fragment.querySelector('p')!;
+          excerpt.textContent = primary ? (primary.excerpt ?? '') : row.excerpt;
+          excerpt.hidden = !excerpt.textContent;
+          const links = fragment.querySelector('ul')!;
+          links.hidden = !others.length;
+          for (const section of others) {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = sectionUrl(section.slug);
+            link.textContent = section.text;
+            link.className = 'wrap-anywhere underline decoration-current/40 underline-offset-2 hover:text-link';
+            item.append(link);
+            links.append(item);
+          }
           list.append(fragment);
         }
         status.textContent = unavailable
-          ? '全文索引暂时不可用，当前显示标题匹配结果。'
+          ? '全文索引暂时不可用，当前只搜索文章和小节标题。'
           : matches.size
             ? `找到 ${matches.size} 个结果`
             : '没有找到相关结果。';

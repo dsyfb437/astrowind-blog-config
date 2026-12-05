@@ -1,0 +1,40 @@
+---
+import { getAsset } from '~/utils/permalinks';
+interface Props {
+  photos: { src: string; alt: string }[];
+}
+const { photos } = Astro.props;
+---
+
+<aw-photo-grid class="grid gap-5 sm:grid-cols-2">
+  {
+    photos.map(({ src, alt }) => (
+      <figure>
+        <>
+          <img
+            src={/^https?:/.test(src) ? src : getAsset(src)}
+            alt={alt}
+            loading="lazy"
+            width="1200"
+            height="675"
+            class="aspect-video rounded-lg object-cover w-full"
+          />
+          <figcaption class="section-note mt-2">{alt}</figcaption>
+        </>
+      </figure>
+    ))
+  }
+</aw-photo-grid>
+<script>
+  import { enablePostImages } from '~/components/blog/post-images';
+  class PhotoGrid extends HTMLElement {
+    private clean?: () => void;
+    connectedCallback() {
+      this.clean = enablePostImages(this);
+    }
+    disconnectedCallback() {
+      this.clean?.();
+    }
+  }
+  if (!customElements.get('aw-photo-grid')) customElements.define('aw-photo-grid', PhotoGrid);
+</script>

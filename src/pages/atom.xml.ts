@@ -8,7 +8,7 @@ export async function GET({ site }: APIContext) {
     site: origin,
     title: SITE.name,
     subtitle: METADATA.description || SITE.name,
-    authorName: SITE.name,
+    authorName: SITE.author || SITE.name,
     generator: 'Astro',
     entries: await fullFeed(origin),
   });

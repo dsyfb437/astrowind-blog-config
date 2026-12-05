@@ -2,13 +2,14 @@ import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
-import { APP_BLOG } from 'astrowind:config';
+import { APP_BLOG, SITE } from 'astrowind:config';
 import { coverSources, includeProtectedPosts } from '~site/settings';
 import type { ImageMetadata } from 'astro';
-import { cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
+import { getAsset, cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
 
 const coverFiles = import.meta.glob<{ default: ImageMetadata }>('~posts/**/*.{png,jpg,jpeg,webp,avif,gif,svg}');
 async function localCover(post: CollectionEntry<'posts'>, value: string) {
+  if (value.startsWith('/') && !value.startsWith('//')) return getAsset(value);
   if (!value.startsWith('./') && !value.startsWith('../')) return value;
   const path = post.filePath?.replaceAll('\\', '/');
   const relative = path?.split('src/content/posts/').at(-1);
@@ -75,6 +76,10 @@ export function postPath({ id, data }: CollectionEntry<'posts'>) {
   return generatePermalink({ id, slug: id, publishDate: data.published, category: cleanSlug(data.category ?? '') });
 }
 
+export function postAuthor({ data }: CollectionEntry<'posts'>, fallback = SITE.author ?? '') {
+  return data.author?.trim() || fallback;
+}
+
 const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> => {
   const { id, data } = post;
   const { Content, headings, remarkPluginFrontmatter } = await render(post);
@@ -88,7 +93,6 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     imageAlt,
     tags: rawTags = [],
     category: rawCategory,
-    author,
     draft = false,
     metadata = {},
   } = data;
@@ -129,7 +133,7 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     tags: tags,
     series: data.series?.trim(),
     seriesOrder: data.seriesOrder,
-    author: author,
+    author: postAuthor(post) || undefined,
 
     draft: draft,
     protection: data.password ? { password: data.password, hint: data.passwordHint } : undefined,
@@ -240,39 +244,23 @@ export const getStaticPathsBlogPost = async () => {
   }));
 };
 
-/** */
-export async function getRelatedPosts(originalPost: Post, maxResults: number = 4): Promise<Post[]> {
-  const allPosts = await fetchPosts();
-  const originalTagsSet = new Set(originalPost.tags ? originalPost.tags.map((tag) => tag.slug) : []);
+export async function getRelatedPosts(originalPost: Post, maxResults = APP_BLOG.relatedPostsCount): Promise<Post[]> {
+  const category = originalPost.category?.title.trim();
+  const tags = new Set(originalPost.tags?.map((tag) => tag.title.trim()).filter(Boolean));
+  if (maxResults <= 0 || (!category && !tags.size)) return [];
 
-  const postsWithScores = allPosts.reduce((acc: { post: Post; score: number }[], iteratedPost: Post) => {
-    if (iteratedPost.slug === originalPost.slug) return acc;
-
-    let score = 0;
-    if (iteratedPost.category && originalPost.category && iteratedPost.category.slug === originalPost.category.slug) {
-      score += 5;
+  const matches: { post: Post; score: number }[] = [];
+  for (const post of await fetchPosts()) {
+    if (post.id === originalPost.id) continue;
+    let score = category && post.category?.title.trim() === category ? 5 : 0;
+    for (const tag of new Set(post.tags?.map((tag) => tag.title.trim()))) {
+      if (tags.has(tag)) score++;
     }
-
-    if (iteratedPost.tags) {
-      iteratedPost.tags.forEach((tag) => {
-        if (originalTagsSet.has(tag.slug)) {
-          score += 1;
-        }
-      });
-    }
-
-    acc.push({ post: iteratedPost, score });
-    return acc;
-  }, []);
-
-  postsWithScores.sort((a, b) => b.score - a.score);
-
-  const selectedPosts: Post[] = [];
-  let i = 0;
-  while (selectedPosts.length < maxResults && i < postsWithScores.length) {
-    selectedPosts.push(postsWithScores[i].post);
-    i++;
+    if (score > 0) matches.push({ post, score });
   }
 
-  return selectedPosts;
+  return matches
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxResults)
+    .map(({ post }) => post);
 }

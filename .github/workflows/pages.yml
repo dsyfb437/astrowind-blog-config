@@ -1,0 +1,63 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Read the Pages address
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Set the site address for this build
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import yaml from 'js-yaml';
+          const file = 'site/config.yaml';
+          const config = yaml.load(fs.readFileSync(file, 'utf8'));
+          config.site.site = new URL(process.env.PAGES_ORIGIN).origin;
+          config.site.base = process.env.PAGES_BASE || '/';
+          fs.writeFileSync(file, yaml.dump(config));
+          JS
+      - run: npm run build
+      - run: npm run check:demo
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

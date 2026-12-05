@@ -1,0 +1,112 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import { SITE } from 'astrowind:config';
+import { profile, sectionTitles } from '~site/sections';
+import { getAsset, getPermalink } from '~/utils/permalinks';
+import { articleStats } from '~/utils/stats';
+import { daysSinceSiteStart } from '~/features/utils/site-stats';
+const stats = await articleStats();
+---
+
+<Layout title={sectionTitles.about}>
+  <div class="about-intro">
+    {SITE.author && <p class="text-2xl font-semibold">{SITE.author}</p>}
+    <p class="mt-2 text-muted">
+      {profile.introduction}
+    </p>
+    {
+      profile.contactEmail && (
+        <a class="mt-2 inline-block text-link" href={'mailto:' + profile.contactEmail}>
+          {profile.contactEmail}
+        </a>
+      )
+    }
+  </div>
+  {
+    profile.cards.length > 0 && (
+      <div class="grid gap-4 sm:grid-cols-2 my-8">
+        {profile.cards.map((card) => (
+          <a
+            href={getPermalink(card.href)}
+            data-live-badge={card.live && (/^https?:/.test(card.live) ? card.live : getAsset(card.live))}
+          >
+            <img
+              class="rounded-lg w-full"
+              loading="lazy"
+              alt={card.title}
+              src={/^https?:/.test(card.image) ? card.image : getAsset(card.image)}
+            />
+          </a>
+        ))}
+      </div>
+    )
+  }
+  <aw-article-stats
+    class="block section-row my-6 text-muted"
+    data-start={profile.founded}
+    data-zone={profile.timezone}
+    data-url={getAsset('api/site-stats.json')}
+  >
+    <span data-posts>{stats.posts}</span> 篇公开文章 · <span data-characters
+      >{stats.characters.toLocaleString('zh-CN')}</span
+    > 字 · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
+  </aw-article-stats>
+  <h2 class="section-subtitle">建站记录</h2><ol>
+    {
+      profile.timeline.map((t) => (
+        <li class="section-row flex gap-5">
+          <>
+            <time class="text-muted shrink-0">{t.date}</time>
+            <span>{t.text}</span>
+          </>
+        </li>
+      ))
+    }
+  </ol>
+</Layout>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .about-intro {
+      animation: arrive 0.55s ease-out both;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translateY(0.55rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+</style>
+<script>
+  import { refreshBadge } from '~/utils/live-badge';
+  import { daysSinceSiteStart } from '~/features/utils/site-stats';
+  class ArticleStats extends HTMLElement {
+    async connectedCallback() {
+      this.parentElement?.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
+      const days = this.querySelector('[data-days]')!;
+      const update = () => (days.textContent = String(daysSinceSiteStart(this.dataset.start!, this.dataset.zone!)));
+      update();
+      this.timer = window.setInterval(update, 60000);
+      try {
+        const response = await fetch(this.dataset.url!, { cache: 'no-cache' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (Number.isInteger(data.posts) && Number.isInteger(data.characters)) {
+          this.querySelector('[data-posts]')!.textContent = String(data.posts);
+          this.querySelector('[data-characters]')!.textContent = data.characters.toLocaleString('zh-CN');
+        }
+      } catch {
+        /* The prerendered counts are already visible. */
+      }
+    }
+    private timer?: number;
+    disconnectedCallback() {
+      clearInterval(this.timer);
+    }
+  }
+  if (!customElements.get('aw-article-stats')) customElements.define('aw-article-stats', ArticleStats);
+</script>

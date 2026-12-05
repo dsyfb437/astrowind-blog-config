@@ -26,6 +26,7 @@ import astrowind from './vendor/integration';
 import type { InlineConfig } from 'vite';
 import { codeConfig } from './site/code';
 import siteSearch from './vendor/site-search';
+import { sectionRoutes } from './src/sections/routes';
 
 import { postHeadingLinks, readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 
@@ -198,4 +199,7 @@ export function defineTheme(options: ThemeOptions = {}) {
   });
 }
 
-export default defineTheme();
+export default defineTheme({
+  extra: [sectionRoutes(__dirname)],
+  sitemapFilter: (url) => !/\/(?:404(?:\.html)?|dynamic\/comments)\/?$/.test(new URL(url).pathname),
+});

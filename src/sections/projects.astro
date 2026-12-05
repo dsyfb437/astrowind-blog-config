@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '~/layouts/SectionLayout.astro';
+import Filter from '~site/components/sections/FilterList.astro';
+import { getPermalink } from '~/utils/permalinks';
+const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => +b.data.published - +a.data.published
+);
+const statuses = [...new Set(items.map((p) => p.data.status))];
+---
+
+<Layout title="项目"
+  ><Filter label="搜索项目" choices={statuses.map((value) => ({ value, label: value }))} emptyText="没有匹配的项目。">
+    <ul>
+      {
+        items.map(({ id, data }) => (
+          <li
+            class="section-row"
+            data-search-item={[data.title, data.description, ...data.tags].join(' ')}
+            data-tags={JSON.stringify([data.status])}
+          >
+            <>
+              <p class="section-note">
+                {data.status} · {data.tags.join(' / ')}
+              </p>
+              <h2 class="mt-2 text-2xl font-bold">
+                <a class="hover:text-link" href={getPermalink('projects/' + id)}>
+                  {data.title}
+                </a>
+              </h2>
+              <p class="mt-2">{data.description}</p>
+            </>
+          </li>
+        ))
+      }
+    </ul>
+  </Filter></Layout
+>

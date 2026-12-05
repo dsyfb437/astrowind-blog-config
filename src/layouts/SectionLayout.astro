@@ -9,16 +9,22 @@ interface Props {
   title: string;
   description?: string;
   wide?: boolean;
+  fullWidth?: boolean;
   bodyHeading?: boolean;
   parent?: { text: string; href: string };
 }
-const { title, description, wide = false, bodyHeading = false, parent } = Astro.props;
+const { title, description, wide = false, fullWidth = false, bodyHeading = false, parent } = Astro.props;
 const crumbs = [{ text: '主页', href: getHomePermalink() }, ...(parent ? [parent] : []), { text: title }];
 ---
 
 <Layout metadata={{ title, description }}>
   <Breadcrumbs bar items={crumbs} />
-  <section class:list={['site-section mx-auto px-6 py-12 sm:py-16 lg:py-20', wide ? 'max-w-5xl' : 'max-w-3xl']}>
+  <section
+    class:list={[
+      'site-section mx-auto py-12 sm:py-16 lg:py-20',
+      !fullWidth && ['px-6', wide ? 'max-w-5xl' : 'max-w-3xl'],
+    ]}
+  >
     {
       !bodyHeading && (
         <Headline>

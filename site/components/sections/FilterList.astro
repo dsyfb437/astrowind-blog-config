@@ -1,0 +1,94 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  label: string;
+  choices?: { value: string; label: string }[];
+  emptyText: string;
+}
+const { label, choices = [], emptyText } = Astro.props;
+---
+
+<aw-filter-list>
+  <div class="mb-6 space-y-4">
+    <label class="section-search">
+      <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
+      <input type="search" placeholder={label} aria-label={label} />
+    </label>
+    {
+      choices.length > 0 && (
+        <div class="flex flex-wrap gap-2" role="group" aria-label="筛选">
+          {[{ value: '', label: '全部' }, ...choices].map(({ value, label }) => (
+            <button
+              class="section-filter"
+              type="button"
+              data-filter={value}
+              aria-pressed={value === '' ? 'true' : 'false'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <slot />
+  <p hidden data-empty class="py-8 text-center text-muted" role="status">{emptyText}</p>
+</aw-filter-list>
+
+<script>
+  class FilterList extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const options = { signal: this.controller.signal };
+      const input = this.querySelector('input')!;
+      const hideMissingIcon = (img: HTMLImageElement) => {
+        img.hidden = true;
+      };
+      this.addEventListener(
+        'error',
+        (event) => {
+          const img = event.target;
+          if (img instanceof HTMLImageElement && img.closest('.section-avatar')) hideMissingIcon(img);
+        },
+        { ...options, capture: true }
+      );
+      for (const img of this.querySelectorAll<HTMLImageElement>('.section-avatar img')) {
+        if (img.complete && !img.naturalWidth) hideMissingIcon(img);
+      }
+      const buttons = this.querySelectorAll<HTMLButtonElement>('button[data-filter]');
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-search-item]')].map((row) => ({
+        row,
+        text: row.dataset.searchItem!.toLocaleLowerCase(),
+        tags: JSON.parse(row.dataset.tags ?? '[]') as string[],
+      }));
+      let selected = '';
+      const update = () => {
+        const query = input.value.trim().toLocaleLowerCase();
+        for (const { row, text, tags } of rows)
+          row.hidden = !text.includes(query) || (!!selected && !tags.includes(selected));
+        for (const group of this.querySelectorAll<HTMLElement>('[data-search-group]'))
+          group.hidden = !group.querySelector('[data-search-item]:not([hidden])');
+        this.querySelector<HTMLElement>('[data-empty]')!.hidden = rows.some(({ row }) => !row.hidden);
+      };
+      input.addEventListener('input', update, options);
+      for (const button of buttons)
+        button.addEventListener(
+          'click',
+          () => {
+            selected = button.dataset.filter ?? '';
+            buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+            update();
+          },
+          options
+        );
+      update();
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('aw-filter-list')) customElements.define('aw-filter-list', FilterList);
+</script>

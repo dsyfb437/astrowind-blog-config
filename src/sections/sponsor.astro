@@ -1,0 +1,23 @@
+---
+import Layout from '~/layouts/SectionLayout.astro';
+import { support, enabledSections } from '~site/sections';
+import { getPermalink } from '~/utils/permalinks';
+---
+
+<Layout title="支持"
+  ><p>{support.description}</p><ul class="my-5 flex gap-4 text-link">
+    {
+      support.methods.map((method) => (
+        <li>
+          <a href={method.href}>{method.name}</a>
+        </li>
+      ))
+    }{
+      enabledSections.includes('guestbook') && (
+        <li>
+          <a href={getPermalink('guestbook')}>去留言</a>
+        </li>
+      )
+    }
+  </ul></Layout
+>

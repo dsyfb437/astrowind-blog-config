@@ -1,0 +1,29 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '~/layouts/SectionLayout.astro';
+import { getPermalink } from '~/utils/permalinks';
+export async function getStaticPaths() {
+  return (await getCollection('projects', ({ data }) => !data.draft)).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, link } = entry.data;
+---
+
+<Layout {title} {description} parent={{ text: '项目', href: getPermalink('projects') }}
+  ><article class="section-prose prose dark:prose-invert" data-pagefind-body>
+    <Content />{
+      link && (
+        <p>
+          <a href={link}>项目地址</a>
+        </p>
+      )
+    }
+  </article></Layout
+>

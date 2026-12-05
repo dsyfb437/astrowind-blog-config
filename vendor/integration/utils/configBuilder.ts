@@ -14,6 +14,7 @@ export type Config = {
 };
 
 export interface SiteConfig {
+  author?: string;
   name: string;
   site?: string;
   base?: string;

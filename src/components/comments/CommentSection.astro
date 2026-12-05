@@ -1,4 +1,5 @@
 ---
+import LocalComments from '../sections/LocalComments.astro';
 import { commentServices } from '~site/settings';
 import CommentTabs from './CommentTabs.astro';
 import Giscus from './Giscus.astro';
@@ -12,22 +13,26 @@ const idPrefix = 'post-comments';
 const hasTabs = commentServices.length > 1;
 ---
 
-<div id={idPrefix}>
-  <h2 class="mb-5 text-2xl font-semibold tracking-tight">评论</h2>
-  <CommentTabs services={commentServices} idPrefix={idPrefix}>
-    {
-      commentServices.map((service, index) => (
-        <section
-          id={`${idPrefix}-panel-${service}`}
-          role={hasTabs ? 'tabpanel' : undefined}
-          aria-labelledby={hasTabs ? `${idPrefix}-tab-${service}` : undefined}
-          data-comment-panel={service}
-          hidden={index !== 0}
-          inert={index !== 0}
-        >
-          {service === 'twikoo' ? <Twikoo path={path} /> : <Giscus />}
-        </section>
-      ))
-    }
-  </CommentTabs>
-</div>
+{
+  commentServices.length === 0 ? (
+    <LocalComments {path} />
+  ) : (
+    <div id={idPrefix}>
+      <h2 class="mb-5 text-2xl font-semibold tracking-tight">评论</h2>
+      <CommentTabs services={commentServices} idPrefix={idPrefix}>
+        {commentServices.map((service, index) => (
+          <section
+            id={`${idPrefix}-panel-${service}`}
+            role={hasTabs ? 'tabpanel' : undefined}
+            aria-labelledby={hasTabs ? `${idPrefix}-tab-${service}` : undefined}
+            data-comment-panel={service}
+            hidden={index !== 0}
+            inert={index !== 0}
+          >
+            {service === 'twikoo' ? <Twikoo path={path} /> : <Giscus />}
+          </section>
+        ))}
+      </CommentTabs>
+    </div>
+  )
+}

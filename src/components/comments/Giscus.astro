@@ -36,6 +36,7 @@ import { giscus } from '~site/services';
 </style>
 
 <script>
+  import { dynamicCommentPath } from '~/utils/comment-path';
   import { watchCommentActivation } from '~/utils/comment-client';
 
   let sdkPromise: Promise<unknown> | undefined;
@@ -94,6 +95,11 @@ import { giscus } from '~site/services';
         const fragment = template?.content.cloneNode(true) as DocumentFragment | undefined;
         const widget = fragment?.querySelector<HTMLElement>('giscus-widget');
         if (!fragment || !widget) throw new Error('Giscus widget template missing');
+        const thread = dynamicCommentPath();
+        if (thread) {
+          widget.setAttribute('mapping', 'specific');
+          widget.setAttribute('term', thread);
+        }
         this.widget = widget;
         this.updateTheme();
         this.querySelector('[data-giscus-mount]')?.append(fragment);

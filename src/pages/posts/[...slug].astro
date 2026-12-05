@@ -8,7 +8,8 @@ import Protected from '~site/components/Protected.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
 import ToBlogLink from '~/components/blog/ToBlogLink.astro';
 
-import { getCanonical, getPermalink } from '~/utils/permalinks';
+import { generateOgImages } from '~site/sections';
+import { getAsset, getCanonical, getPermalink } from '~/utils/permalinks';
 import { getStaticPathsBlogPost, blogPostRobots, isBlogCategoryRouteEnabled } from '~/utils/blog';
 import { findImage } from '~/utils/images';
 import { truncateAtWord } from '~/utils/utils';
@@ -55,6 +56,13 @@ const metadata = merge(
         : {}),
     },
   },
+  generateOgImages && !post.protection
+    ? {
+        openGraph: {
+          images: [{ url: new URL(getAsset('og/' + post.id + '.png'), Astro.site).href, width: 1200, height: 630 }],
+        },
+      }
+    : {},
   { ...(post?.metadata ? { ...post.metadata, canonical: post.metadata?.canonical || url } : {}) }
 ) as MetaData;
 

@@ -2,7 +2,7 @@ import { loadRenderers } from 'astro:container';
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { getAsset, getHomePermalink, getPermalink } from './permalinks';
-import { postPath, publishedEntries } from './blog';
+import { postAuthor, postPath, publishedEntries } from './blog';
 import { getContainerRenderer as getMDXRenderer } from '@astrojs/mdx/container-renderer';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -221,7 +221,7 @@ export function buildAtomFeed(opts: {
   const entryXml = entries
     .map((e) => {
       const entryUrl = toAbsoluteUrl(site, e.link);
-      const entryAuthor = e.post.data.author?.trim() || authorName;
+      const entryAuthor = postAuthor(e.post, authorName);
       const contentXml = includeContent ? `\n      <content type="html">${cdataWrapped(e.content)}</content>` : '';
       return `    <entry>
       <id>${escapeXml(entryUrl)}</id>

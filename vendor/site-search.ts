@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
 import sirv from 'sirv';
 import type { AstroIntegration } from 'astro';
 import { close, createIndex } from 'pagefind';
@@ -19,8 +20,14 @@ export default function siteSearch(): AstroIntegration {
           if (!index) throw new Error(errors.join('\n'));
           const added = await index.addDirectory({ path: root });
           if (added.errors.length) throw new Error(added.errors.join('\n'));
-          const written = await index.writeFiles({ outputPath: join(root, 'pagefind') });
-          if (written.errors.length) throw new Error(written.errors.join('\n'));
+          const bundle = await index.getFiles();
+          if (bundle.errors.length) throw new Error(bundle.errors.join('\n'));
+          // Finish writing the entire bundle before stopping the indexer.
+          for (const file of bundle.files) {
+            const destination = join(root, 'pagefind', file.path);
+            await mkdir(dirname(destination), { recursive: true });
+            await writeFile(destination, file.content);
+          }
         } finally {
           await close();
         }

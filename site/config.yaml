@@ -1,11 +1,12 @@
 site:
-  name: 笔记
+  name: Awai
+  author: ''
   site: 'https://example.org'
   base: '/'
   trailingSlash: true
 
 metadata:
-  description: '文章与技术笔记'
+  description: 'Awai 博客主题演示站。'
   robots:
     index: true
     follow: true
@@ -19,7 +20,7 @@ i18n:
 apps:
   blog:
     isEnabled: true
-    postsPerPage: 8
+    postsPerPage: 3
     # build 在构建时为每篇文章选图，refresh 在读者每次刷新时向图床选图。
     randomCoverMode: build
     post:

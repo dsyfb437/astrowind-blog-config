@@ -45,7 +45,10 @@ const metadata = {
   </Fragment>
   {currentPage > 1 && <Breadcrumbs bar items={[{ text: '主页', href: getHomePermalink() }, { text: pageLabel }]} />}
   <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
-    <Headline subtitle={METADATA.description}>文章</Headline>
+    <Headline>
+      {currentPage === 1 ? '文章' : pageLabel}
+      <Fragment slot="subtitle">{currentPage === 1 ? METADATA.description : ''}</Fragment>
+    </Headline>
     {page.data.length ? <BlogList posts={page.data} /> : <p class="text-center text-muted">暂时还没有公开文章。</p>}
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} prevText="上一页" nextText="下一页" />
   </section>

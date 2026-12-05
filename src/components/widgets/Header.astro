@@ -6,6 +6,7 @@ import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
 import Button from '~/components/ui/Button.astro';
 
+import { publishedEntries } from '~/utils/blog';
 import { getAsset, getHomePermalink, getPermalink, trimSlash } from '~/utils/permalinks';
 import type { CallToAction } from '~/types';
 
@@ -38,17 +39,33 @@ export interface Props {
 
 const {
   id = 'header',
-  links = [],
+  links: configuredLinks = [],
   actions = [],
   isSticky = false,
   hideOnScroll = false,
   isDark = false,
   isFullWidth = false,
   showToggleTheme = false,
-  showRssFeed = false,
+  showRssFeed = true,
   showSearch = false,
   position = 'center',
 } = Astro.props;
+
+const seriesPath = trimSlash(getPermalink('/series'));
+const isSeriesLink = (link: Link) => trimSlash(link.href ?? '') === seriesPath;
+let links = configuredLinks;
+if (
+  configuredLinks.some((link) => isSeriesLink(link) || link.links?.some(isSeriesLink)) &&
+  !(await publishedEntries()).some(({ data }) => data.series?.trim())
+) {
+  links = configuredLinks.flatMap((link) => {
+    if (isSeriesLink(link)) return [];
+    if (!link.links?.some(isSeriesLink)) return [link];
+    const children = link.links.filter((child) => !isSeriesLink(child));
+    if (!children.length && (!link.href || link.href === '#')) return [];
+    return [{ ...link, links: children }];
+  });
+}
 
 const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
 

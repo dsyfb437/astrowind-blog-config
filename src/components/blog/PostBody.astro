@@ -82,6 +82,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     padding-inline-start: calc(var(--level) * 0.75rem);
   }
   .post-outline a {
+    position: relative;
     display: block;
     width: fit-content;
     padding-block: 0.275rem;
@@ -92,7 +93,27 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  .post-outline a[aria-current='location'] {
+    color: color-mix(in srgb, var(--aw-color-primary) 68%, var(--aw-color-text-heading));
+  }
+  .post-outline a[aria-current='location']::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.55em;
+    inset-inline-start: -0.55rem;
+    width: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .post-prose :global([data-post-image]) {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    cursor: zoom-in;
+    border-radius: 0.375rem;
+  }
   .post-outline :is(a, summary):focus-visible,
+  .post-prose :global([data-post-image]:focus-visible),
   .post-prose :global(summary:focus-visible),
   .post-prose :global(.heading-permalink:focus-visible) {
     outline: 2px solid currentColor;
@@ -182,9 +203,16 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 </style>
 
 <script>
+  import { enablePostImages } from './post-images';
+  import { trackOutline } from './post-outline';
+
+  import { refreshBadge } from '~/utils/live-badge';
+
   class PostBody extends HTMLElement {
     private wide = matchMedia('(min-width: 72rem)');
     private timer?: number;
+    private stopImages?: () => void;
+    private stopOutline?: () => void;
     private syncOutline = () => {
       const details = this.querySelector<HTMLDetailsElement>('.post-outline details');
       if (details) details.open = this.wide.matches;
@@ -211,11 +239,18 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     };
 
     connectedCallback() {
+      const prose = this.querySelector<HTMLElement>('.post-prose')!;
+      const outline = this.querySelector<HTMLElement>('.post-outline');
       this.syncOutline();
+      this.stopImages = enablePostImages(prose);
+      if (outline) this.stopOutline = trackOutline(outline, prose);
       this.wide.addEventListener('change', this.syncOutline);
       this.addEventListener('click', this.onClick);
+      this.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
     }
     disconnectedCallback() {
+      this.stopImages?.();
+      this.stopOutline?.();
       this.wide.removeEventListener('change', this.syncOutline);
       this.removeEventListener('click', this.onClick);
       clearTimeout(this.timer);

@@ -1,0 +1,19 @@
+---
+import { Icon } from 'astro-icon/components';
+import { labels } from '~/features/labels';
+
+interface Props {
+  src: string;
+}
+
+const { src } = Astro.props;
+---
+
+<dynamic-inline-comments class="page-inline-comments" data-src={src}>
+  <button type="button" class="page-comment-toggle btn-plain" data-comment-toggle>
+    <Icon is:inline name="material-symbols:chat-bubble-outline-rounded" />
+    <span>{labels.comments}</span>
+    <Icon is:inline name="material-symbols:expand-more-rounded" class="page-comment-chevron" />
+  </button>
+  <div class="page-comment-panel" data-comment-panel hidden></div>
+</dynamic-inline-comments>

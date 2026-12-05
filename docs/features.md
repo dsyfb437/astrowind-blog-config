@@ -1,0 +1,26 @@
+# 功能索引
+
+适用于 `0.1.0-beta.2`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+
+| 功能                                           | 演示入口                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| 目录、小节链接、图像放大、表格、行内与独立公式 | `/posts/markdown/`                                                            |
+| 提示框、代码高亮与折叠、复制、MDX 组件         | `/posts/markdown-extensions/`                                                 |
+| 阅读与订阅                                     | `/posts/rss-reader/`、`/rss.xml`、`/atom.xml`                                 |
+| 评论和留言                                     | `/posts/comments/`、`/guestbook/`                                             |
+| 口令文章                                       | `/posts/sealed/`，演示口令为 `paper`                                          |
+| 分页、归档、分类和标签                         | `/`、`/2/`、`/archive/`、`/categories/`、`/tags/`                             |
+| 系列和相关文章                                 | `/series/` 中的「写作指南」，以及两篇文章的页末                               |
+| 全文与小节搜索                                 | `/search/?q=长代码折叠`，点击结果即可跳到对应段落                             |
+| 文章分享和分享图                               | 文章页尾的分享按钮、`/og/markdown.png`                                        |
+| 关于页、资料卡、建站时间线和统计               | `/about/`、`/api/site-stats.json`                                             |
+| 项目和详情页                                   | `/projects/`，可按状态筛选                                                    |
+| 动态、年份筛选、动态图集和单条留言             | `/dynamic/`、`/api/dynamic.json`                                              |
+| 相册、图片灯箱和键盘翻页                       | `/gallery/`                                                                   |
+| 番组计划、收藏状态和分类                       | `/bangumi/`                                                                   |
+| 友链、书签和支持页                             | `/friends/`、`/booknav/`、`/sponsor/`                                         |
+| 订阅说明、站点地图和公开索引                   | `/rss/`、`/atom/`、`/sitemap-index.xml`、`/llms.txt`、`/api/allPostMeta.json` |
+
+演示站默认使用本地图片、动态、资料卡和示例收藏。Twikoo、Giscus、Umami、随机封面、Memos、Bangumi 和外部卡面服务的配置位置见[接入服务](guide.md#接入服务)。
+
+文章支持 `draft`、`updated`、单篇署名、独立许可和 `comment: false`。口令文章的标题、摘要和提示公开，公开文章统计排除有口令的稿件。相册中的原图可单独访问。
