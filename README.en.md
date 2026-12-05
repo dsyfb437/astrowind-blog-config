@@ -3,13 +3,13 @@
 <p align="center">A Chinese-language Astro blog theme based on AstroWind. Write in Markdown or MDX and publish to any static host.</p>
 
 <p align="center">
-  <a href="https://azusaaa.com/astro-theme-awai/"><strong>Live demo</strong></a> ·
-  <a href="https://azusaaa.com/astro-theme-awai/guide/">Guide (中文)</a> ·
-  <a href="https://github.com/dsyfb437/astro-theme-awai/generate">Use this template</a> ·
+  <a href="https://azusaaa.com/awai/"><strong>Live demo</strong></a> ·
+  <a href="https://azusaaa.com/awai/guide/">Guide (中文)</a> ·
+  <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
   <a href="./README.md" lang="zh-CN">简体中文</a>
 </p>
 
-<a href="https://azusaaa.com/astro-theme-awai/">
+<a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
     <img src="./docs/preview/desktop.webp" alt="Awai’s home page, with wide covers beside each post title and excerpt">
@@ -20,14 +20,14 @@
 
 ## Features
 
-- Write math, callouts and collapsible code blocks, or embed a component in MDX. [Writing examples](https://azusaaa.com/astro-theme-awai/posts/markdown-extensions/)
-- Browse by tag, category or series. Full-text search links directly to the matching heading. [Try section search](https://azusaaa.com/astro-theme-awai/search/?q=MDX)
+- Write math, callouts and collapsible code blocks, or embed a component in MDX. [Writing examples](https://azusaaa.com/awai/posts/markdown-extensions/)
+- Browse by tag, category or series. Full-text search links directly to the matching heading. [Try section search](https://azusaaa.com/awai/search/?q=MDX)
 - Enable a project index, photo gallery, activity feed or guestbook individually. Posts are available through RSS and Atom.
 - Connect Twikoo or Giscus for public comments. The demo guestbook stores entries in the visitor’s browser.
 
 ## Quick start
 
-Create a repository with **Use this template** and clone it, or download a [source release](https://github.com/dsyfb437/astro-theme-awai/releases). Install Node.js 22.22.3 or later, then run the following commands.
+Create a repository with **Use this template** and clone it, or download a [source release](https://github.com/dsyfb437/awai/releases). Install Node.js 22.22.3 or later, then run the following commands.
 
 ```sh
 npm ci

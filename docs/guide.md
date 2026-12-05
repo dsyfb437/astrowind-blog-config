@@ -1,6 +1,6 @@
 ## 本地预览
 
-从 [Awai 的发布页](https://github.com/dsyfb437/astro-theme-awai/releases) 下载源码。解压后，在有 `package.json` 的目录打开终端。需要 Node.js 22.22.3 或更高版本。
+从 [Awai 的发布页](https://github.com/dsyfb437/awai/releases) 下载源码。解压后，在有 `package.json` 的目录打开终端。需要 Node.js 22.22.3 或更高版本。
 
 ```sh
 npm ci
@@ -85,11 +85,11 @@ npm run preview
 
 ```sh
 git switch -c update-awai
-git remote add awai https://github.com/dsyfb437/astro-theme-awai.git
+git remote add awai https://github.com/dsyfb437/awai.git
 git fetch awai --tags
 ```
 
-从[发行记录](https://github.com/dsyfb437/astro-theme-awai/releases)找到当前版本和目标版本，先看这两个标签之间改了哪些文件。下面用 beta.2 升到 beta.3 举例。
+从[发行记录](https://github.com/dsyfb437/awai/releases)找到当前版本和目标版本，先看这两个标签之间改了哪些文件。下面用 beta.2 升到 beta.3 举例。
 
 ```sh
 git diff --name-status v0.1.0-beta.2 v0.1.0-beta.3

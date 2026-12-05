@@ -3,7 +3,7 @@ import { enabledSections, sectionTitles, type Section } from './sections';
 import { preset } from './preset';
 
 const link = (text: string, path: string) => ({ text, href: getPermalink(path) });
-const repo = 'https://github.com/dsyfb437/astro-theme-awai';
+const repo = 'https://github.com/dsyfb437/awai';
 const group = (text: string, ids: Section[]) => {
   const links = ids.filter((id) => enabledSections.includes(id)).map((id) => link(sectionTitles[id], id));
   return links.length ? [{ text, links }] : [];

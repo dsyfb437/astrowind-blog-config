@@ -3,19 +3,19 @@
 <p align="center">一个基于 AstroWind 的中文博客主题，用 Markdown 或 MDX 写作。</p>
 
 <p align="center">
-  <a href="https://azusaaa.com/astro-theme-awai/"><strong>在线演示</strong></a> ·
-  <a href="https://azusaaa.com/astro-theme-awai/guide/">使用文档</a> ·
-  <a href="https://github.com/dsyfb437/astro-theme-awai/generate">使用此模板</a> ·
+  <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
+  <a href="https://azusaaa.com/awai/guide/">使用文档</a> ·
+  <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
   <a href="./README.en.md" lang="en">English</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/astro-theme-awai/releases"><img alt="GitHub 发行版本（含 beta）" src="https://img.shields.io/github/v/release/dsyfb437/astro-theme-awai?include_prereleases&amp;label=release"></a>
+  <a href="https://github.com/dsyfb437/awai/releases"><img alt="GitHub 发行版本（含 beta）" src="https://img.shields.io/github/v/release/dsyfb437/awai?include_prereleases&amp;label=release"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
 
-<a href="https://azusaaa.com/astro-theme-awai/">
+<a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
     <img src="./docs/preview/desktop.webp" alt="Awai 桌面首页，文章封面、标题和摘要并排显示">
@@ -26,14 +26,14 @@
 
 ## 功能
 
-- **写作**　Markdown、MDX、数学公式、提示框、代码高亮与折叠。[试试扩展写法](https://azusaaa.com/astro-theme-awai/posts/markdown-extensions/)
-- **阅读**　文章目录、小节链接、图片放大、明暗切换。全文搜索可以直接跳到命中的一节。[试试小节搜索](https://azusaaa.com/astro-theme-awai/search/?q=%E9%95%BF%E4%BB%A3%E7%A0%81%E6%8A%98%E5%8F%A0)
+- **写作**　Markdown、MDX、数学公式、提示框、代码高亮与折叠。[试试扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)
+- **阅读**　文章目录、小节链接、图片放大、明暗切换。全文搜索可以直接跳到命中的一节。[试试小节搜索](https://azusaaa.com/awai/search/?q=%E9%95%BF%E4%BB%A3%E7%A0%81%E6%8A%98%E5%8F%A0)
 - **栏目**　归档、分类、标签和系列。项目、相册、动态、友链等栏目可以单独开关。[全部功能](./docs/features.md)
 - **订阅与评论**　自带 RSS 和 Atom。评论可接 Twikoo 或 Giscus，演示站的留言只保存在当前浏览器。
 
 ## 快速开始
 
-用上方的 **使用此模板** 创建自己的仓库，再克隆到本地。也可以从[发行页](https://github.com/dsyfb437/astro-theme-awai/releases)下载源码试用。需要 Node.js 22.22.3 或更高版本。
+用上方的 **使用此模板** 创建自己的仓库，再克隆到本地。也可以从[发行页](https://github.com/dsyfb437/awai/releases)下载源码试用。需要 Node.js 22.22.3 或更高版本。
 
 ```sh
 npm ci
