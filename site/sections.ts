@@ -1,4 +1,5 @@
-// 注释一项即可从导航、导览和构建产物中移除整个栏目。
+import { preset } from './preset';
+
 export const sectionTitles = {
   guide: '主题文档',
   about: '关于本站',
@@ -12,33 +13,32 @@ export const sectionTitles = {
   sponsor: '支持',
 } as const;
 export type Section = keyof typeof sectionTitles;
-export const enabledSections: Section[] = [
-  'guide',
-  'about',
-  'projects',
-  'dynamic',
-  'gallery',
-  'bangumi',
-  'friends',
-  'booknav',
-  'guestbook',
-  'sponsor',
-];
+export const enabledSections: Section[] =
+  preset === 'minimal'
+    ? ['about']
+    : ['guide', 'about', 'projects', 'dynamic', 'gallery', 'bangumi', 'friends', 'booknav', 'guestbook', 'sponsor'];
 
 export const profile = {
-  introduction: '这里是 Awai 的演示站。Awai（あわい）取自日语里的「間」，指两样东西之间的空间。',
-  founded: '2026-12-02',
+  introduction:
+    preset === 'demo' ? '这里是 Awai 的演示站。Awai（あわい）取自日语里的「間」，指两样东西之间的空间。' : '',
+  founded: preset === 'demo' ? '2026-12-02' : '',
   contactEmail: '',
   timezone: 'Asia/Shanghai',
-  timeline: [
-    { date: '2026-12-02', text: '从个人博客整理出第一版 beta。' },
-    { date: '2026-12-05', text: '主题定名为 Awai，演示站上线。' },
-  ],
+  timeline:
+    preset === 'minimal'
+      ? []
+      : [
+          { date: '2026-12-02', text: '从个人博客整理出第一版 beta。' },
+          { date: '2026-12-05', text: '主题定名为 Awai，演示站上线。' },
+        ],
   // 本地或 HTTPS 图片均可；live 填会生成最新卡面的图片服务，页面每次进入都会重新请求。
-  cards: [
-    { title: '公开文章', href: '/archive', image: 'api/cards/writing.svg', live: 'api/cards/writing.svg' },
-    { title: '文章分类', href: '/categories', image: 'api/cards/shelf.svg', live: 'api/cards/shelf.svg' },
-  ] as { title: string; href: string; image: string; live?: string }[],
+  cards:
+    preset === 'minimal'
+      ? []
+      : ([
+          { title: '公开文章', href: '/archive', image: 'api/cards/writing.svg', live: 'api/cards/writing.svg' },
+          { title: '文章分类', href: '/categories', image: 'api/cards/shelf.svg', live: 'api/cards/shelf.svg' },
+        ] as { title: string; href: string; image: string; live?: string }[]),
 };
 export const directory = {
   friends: [
@@ -101,5 +101,5 @@ export const support = {
     href: string;
   }[],
 };
-export const demoComments = true;
+export const demoComments = preset === 'demo';
 export const generateOgImages = true;

@@ -33,7 +33,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     )
   }
   <div
-    class="post-prose mx-auto w-full min-w-0 max-w-3xl px-6 prose lg:prose-xl dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg prose-headings:scroll-mt-[80px] prose-li:my-0"
+    class="post-prose mx-auto w-full min-w-0 max-w-3xl px-5 sm:px-6 prose dark:prose-invert prose-headings:font-heading prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-headings:scroll-mt-[80px] prose-li:my-0"
   >
     <div data-pagefind-body><slot /></div>
   </div>
@@ -46,6 +46,58 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   }
   .post-prose {
     overflow-wrap: anywhere;
+    font-size: clamp(1rem, 0.94rem + 0.24vw, 1.125rem);
+    line-height: 1.85;
+  }
+  .post-prose :global([data-pagefind-body] > p) {
+    margin-block: 1.1em;
+    text-wrap: pretty;
+  }
+  .post-prose :global(code:not(pre *, .not-prose *)) {
+    display: inline-block;
+    max-inline-size: 100%;
+    line-height: 1.5;
+  }
+  .post-prose :global([data-pagefind-body] > :is(h2, h3)) {
+    color: var(--aw-color-text-heading);
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .post-prose :global([data-pagefind-body] > h2) {
+    margin-block: 2.1em 0.65em;
+    font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.875rem);
+    font-weight: 700;
+  }
+  .post-prose :global([data-pagefind-body] > h3) {
+    margin-block: 1.75em 0.5em;
+    font-size: 1.2em;
+    font-weight: 650;
+  }
+  .post-prose :global([data-pagefind-body] > :first-child) {
+    margin-block-start: 0;
+  }
+  .post-prose :global(blockquote:not(.callout, .not-prose, .not-prose *)) {
+    margin: 1.65em 0;
+    padding: 0.15em 0 0.15em 1em;
+    border-inline-start: 2px solid color-mix(in srgb, var(--aw-color-primary) 32%, var(--aw-color-bg-page));
+    color: var(--aw-color-text-default);
+    font:
+      normal 1.1em/1.8 Georgia,
+      'Songti SC',
+      'Noto Serif CJK SC',
+      SimSun,
+      serif;
+  }
+  .post-prose :global(blockquote:not(.callout, .not-prose, .not-prose *) > p:first-child) {
+    margin-block-start: 0;
+  }
+  .post-prose :global(blockquote:not(.callout, .not-prose, .not-prose *) > p:last-child) {
+    margin-block-end: 0;
+  }
+  .post-prose :global(blockquote > p:first-of-type::before),
+  .post-prose :global(blockquote > p:last-of-type::after) {
+    content: none;
   }
   .post-outline {
     max-inline-size: 48rem;

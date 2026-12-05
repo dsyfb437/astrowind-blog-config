@@ -1,5 +1,6 @@
 ---
 title: 给文章加口令
+slug: sealed
 published: 2026-12-01
 description: 读者仍能看到标题和摘要，输入口令后才能展开正文。
 category: 写作

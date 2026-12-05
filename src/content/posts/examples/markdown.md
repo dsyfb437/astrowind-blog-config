@@ -1,5 +1,6 @@
 ---
 title: Markdown 排版
+slug: markdown
 published: 2026-12-05
 description: 从一段引用到一张插图，对照 Markdown 源码看排版。
 category: 写作

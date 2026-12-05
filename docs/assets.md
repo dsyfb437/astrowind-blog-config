@@ -2,11 +2,11 @@
 
 窗边书桌和雨后街景由 ImageGen 为主题演示生成。下列文件随源码分发，可替换为自己的图片。
 
-| 文件                                   | 用途                                      |
-| -------------------------------------- | ----------------------------------------- |
-| `public/media/notebook.webp`           | 《Markdown 排版》封面、相册               |
-| `public/media/evening.webp`            | 16∶9 的街景封面、相册                     |
-| `src/content/posts/images/street.webp` | 同一街景的 3∶2 裁切，供 Markdown 插图使用 |
+| 文件                                            | 用途                                      |
+| ----------------------------------------------- | ----------------------------------------- |
+| `public/media/notebook.webp`                    | 《Markdown 排版》封面、相册               |
+| `public/media/evening.webp`                     | 16∶9 的街景封面、相册                     |
+| `src/content/posts/examples/images/street.webp` | 同一街景的 3∶2 裁切，供 Markdown 插图使用 |
 
 `public/media/code-block.webp` 截取自《Markdown 扩展写法》里的 CSS 代码块。桌面和手机首页、文章正文的截图在 `docs/preview/`。
 

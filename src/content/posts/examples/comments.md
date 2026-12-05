@@ -1,5 +1,6 @@
 ---
 title: 给静态博客加上评论区
+slug: comments
 published: 2026-12-02
 description: 把评论存进 GitHub Discussions，或接到自己的 Twikoo 服务。
 category: 建站

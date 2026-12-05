@@ -2,8 +2,10 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { articleCollection } from '~/utils/collection';
+import { preset } from './preset';
+
 export const collections = {
-  posts: articleCollection('./src/content/posts'),
+  posts: articleCollection('./src/content/posts', preset === 'minimal' ? ['**/*.{md,mdx}', '!examples/**'] : undefined),
   projects: defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
     schema: z.object({

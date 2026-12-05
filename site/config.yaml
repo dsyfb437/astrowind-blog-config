@@ -6,7 +6,7 @@ site:
   trailingSlash: true
 
 metadata:
-  description: 'Awai 博客主题演示站。'
+  description: '用 Markdown 和 MDX 写作。'
   robots:
     index: true
     follow: true

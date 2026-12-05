@@ -15,9 +15,7 @@ const cards = profile.cards.filter(({ href }) => {
 <Layout title={sectionTitles.about}>
   <div class="about-intro">
     {SITE.author && <p class="text-2xl font-semibold">{SITE.author}</p>}
-    <p class="mt-2 text-muted">
-      {profile.introduction}
-    </p>
+    {profile.introduction && <p class="mt-2 text-muted">{profile.introduction}</p>}
     {
       profile.contactEmail && (
         <a class="mt-2 inline-block text-link" href={'mailto:' + profile.contactEmail}>
@@ -53,20 +51,30 @@ const cards = profile.cards.filter(({ href }) => {
   >
     <span data-posts>{stats.posts}</span> 篇公开文章 · <span data-characters
       >{stats.characters.toLocaleString('zh-CN')}</span
-    > 字 · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
-  </aw-article-stats>
-  <h2 class="section-subtitle">建站记录</h2><ol>
-    {
-      profile.timeline.map((t) => (
-        <li class="section-row flex gap-5">
-          <>
-            <time class="text-muted shrink-0">{t.date}</time>
-            <span>{t.text}</span>
-          </>
-        </li>
-      ))
+    > 字{
+      profile.founded && (
+        <>
+          {' '}
+          · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
+        </>
+      )
     }
-  </ol>
+  </aw-article-stats>
+  {
+    profile.timeline.length > 0 && (
+      <section>
+        <h2 class="section-subtitle">建站记录</h2>
+        <ol>
+          {profile.timeline.map((t) => (
+            <li class="section-row flex gap-5">
+              <time class="text-muted shrink-0">{t.date}</time>
+              <span>{t.text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
 </Layout>
 <style>
   @media (prefers-reduced-motion: no-preference) {
@@ -91,10 +99,13 @@ const cards = profile.cards.filter(({ href }) => {
   class ArticleStats extends HTMLElement {
     async connectedCallback() {
       this.parentElement?.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
-      const days = this.querySelector('[data-days]')!;
-      const update = () => (days.textContent = String(daysSinceSiteStart(this.dataset.start!, this.dataset.zone!)));
-      update();
-      this.timer = window.setInterval(update, 60000);
+      const days = this.querySelector('[data-days]');
+      const start = this.dataset.start;
+      if (days && start) {
+        const update = () => (days.textContent = String(daysSinceSiteStart(start, this.dataset.zone!)));
+        update();
+        this.timer = window.setInterval(update, 60000);
+      }
       try {
         const response = await fetch(this.dataset.url!, { cache: 'no-cache' });
         if (!response.ok) return;

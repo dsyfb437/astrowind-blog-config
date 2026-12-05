@@ -42,6 +42,8 @@ npm run dev
 
 打开终端给出的预览地址。在 `src/content/posts/` 新建一篇 `.md` 或 `.mdx`，保存后就能看到改动。
 
+想从空博客开始，把 [site/preset.ts](./site/preset.ts) 改为 `minimal` 并重启预览。主导航只留文章、归档和关于。`demo` 可以随时切回。[更新已有博客](./docs/guide.md#更新主题)
+
 | 想改什么                     | 在哪里改                                   |
 | ---------------------------- | ------------------------------------------ |
 | 站名、简介、域名、每页文章数 | [site/config.yaml](./site/config.yaml)     |

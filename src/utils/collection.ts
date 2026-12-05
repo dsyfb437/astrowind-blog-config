@@ -47,9 +47,9 @@ const metadataDefinition = () =>
     })
     .optional();
 
-export function articleCollection(base: string) {
+export function articleCollection(base: string, pattern: string | string[] = '**/*.{md,mdx}') {
   return defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base }),
+    loader: glob({ pattern, base }),
     schema: z.object({
       title: z.string(),
       published: z.coerce.date(),

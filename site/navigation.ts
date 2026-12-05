@@ -1,5 +1,6 @@
 import { getAsset, getPermalink, taxonomyPages } from '~/utils/permalinks';
 import { enabledSections, sectionTitles, type Section } from './sections';
+import { preset } from './preset';
 
 const link = (text: string, path: string) => ({ text, href: getPermalink(path) });
 const repo = 'https://github.com/dsyfb437/astro-theme-awai';
@@ -9,21 +10,28 @@ const group = (text: string, ids: Section[]) => {
 };
 
 export const headerData = {
-  links: [
-    link('首页', '/'),
-    {
-      text: '文章',
-      links: [
-        link('归档', 'archive'),
-        ...taxonomyPages.filter((page) => page.enabled).map(({ title, path }) => link(title, path)),
-        link('系列', 'series'),
-      ],
-    },
-    ...group('社交', ['friends', 'guestbook']),
-    ...group('我的', ['dynamic', 'projects', 'gallery', 'bangumi', 'booknav']),
-    ...group('关于', ['about', 'sponsor']),
-    ...(enabledSections.includes('guide') ? [link(sectionTitles.guide, 'guide')] : []),
-  ],
+  links:
+    preset === 'minimal'
+      ? [
+          link('文章', '/'),
+          link('归档', 'archive'),
+          ...enabledSections.map((id) => link(id === 'about' ? '关于' : sectionTitles[id], id)),
+        ]
+      : [
+          link('首页', '/'),
+          {
+            text: '文章',
+            links: [
+              link('归档', 'archive'),
+              ...taxonomyPages.filter((page) => page.enabled).map(({ title, path }) => link(title, path)),
+              link('系列', 'series'),
+            ],
+          },
+          ...group('社交', ['friends', 'guestbook']),
+          ...group('我的', ['dynamic', 'projects', 'gallery', 'bangumi', 'booknav']),
+          ...group('关于', ['about', 'sponsor']),
+          ...(enabledSections.includes('guide') ? [link(sectionTitles.guide, 'guide')] : []),
+        ],
   showSearch: true,
   showRssFeed: false,
   isSticky: true,

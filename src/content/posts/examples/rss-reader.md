@@ -1,5 +1,6 @@
 ---
 title: 用 RSS 订阅一个博客
+slug: rss-reader
 published: 2026-12-03
 description: 把喜欢的博客放进同一个阅读器，新文章就会按时间排在一起。
 category: 博客

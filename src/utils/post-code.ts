@@ -73,6 +73,18 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
     plugins: [postCode, pluginCollapsibleSections(), pluginLineNumbers()],
     defaultProps: { frame: 'code', overridesByLang: { shellsession: { showLineNumbers: false } } },
     frames: { extractFileNameFromCode: false, removeCommentsWhenCopyingTerminalFrames: false },
-    styleOverrides: { borderRadius: '0.75rem', codeFontSize: '0.875rem', codeLineHeight: '1.5rem' },
+    styleOverrides: {
+      borderRadius: '0.6rem',
+      codeFontSize: '0.875rem',
+      codeLineHeight: '1.5rem',
+      collapsibleSections: {
+        closedPaddingBlock: '0.55rem',
+        closedFontFamily: 'system-ui, sans-serif',
+        closedFontSize: '0.8125rem',
+        closedLineHeight: '1.5rem',
+        closedBackgroundColor: 'color-mix(in srgb, var(--aw-color-text-default) 5%, transparent)',
+        closedTextColor: 'var(--aw-color-text-muted)',
+      },
+    },
   });
 }
