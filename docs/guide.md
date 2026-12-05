@@ -1,6 +1,6 @@
 ## 本地预览
 
-从 [Awai 的发布页](https://github.com/dsyfb437/awai/releases) 下载源码。解压后，在有 `package.json` 的目录打开终端。需要 Node.js 22.22.3 或更高版本。
+从 [Awai 的发布页](https://github.com/dsyfb437/astro-theme-awai/releases) 下载源码。解压后，在有 `package.json` 的目录打开终端。需要 Node.js 22.22.3 或更高版本。
 
 ```sh
 npm ci

@@ -2,10 +2,10 @@
   "name": "astro-theme-awai",
   "version": "0.1.0-beta.2",
   "description": "Awai, a Chinese-language Astro blog theme based on AstroWind.",
-  "homepage": "https://azusaaa.com/awai/",
+  "homepage": "https://azusaaa.com/astro-theme-awai/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dsyfb437/awai.git"
+    "url": "git+https://github.com/dsyfb437/astro-theme-awai.git"
   },
   "type": "module",
   "private": true,

@@ -1,0 +1,58 @@
+<h1 align="center">Awai <sub>あわい</sub></h1>
+
+<p align="center">A Chinese-language Astro blog theme based on AstroWind. Write in Markdown or MDX and publish to any static host.</p>
+
+<p align="center">
+  <a href="https://azusaaa.com/astro-theme-awai/"><strong>Live demo</strong></a> ·
+  <a href="https://azusaaa.com/astro-theme-awai/guide/">Guide (中文)</a> ·
+  <a href="https://github.com/dsyfb437/astro-theme-awai/generate">Use this template</a> ·
+  <a href="./README.md" lang="zh-CN">简体中文</a>
+</p>
+
+<a href="https://azusaaa.com/astro-theme-awai/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
+    <img src="./docs/preview/desktop.webp" alt="Awai’s home page, with wide covers beside each post title and excerpt">
+  </picture>
+</a>
+
+[Mobile preview](./docs/preview/mobile.webp)
+
+## Features
+
+- Write math, callouts and collapsible code blocks, or embed a component in MDX. [Writing examples](https://azusaaa.com/astro-theme-awai/posts/markdown-extensions/)
+- Browse by tag, category or series. Full-text search links directly to the matching heading. [Try section search](https://azusaaa.com/astro-theme-awai/search/?q=MDX)
+- Enable a project index, photo gallery, activity feed or guestbook individually. Posts are available through RSS and Atom.
+- Connect Twikoo or Giscus for public comments. The demo guestbook stores entries in the visitor’s browser.
+
+## Quick start
+
+Create a repository with **Use this template** and clone it, or download a [source release](https://github.com/dsyfb437/astro-theme-awai/releases). Install Node.js 22.22.3 or later, then run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed in the terminal. Add a Markdown or MDX file to `src/content/posts/` to write a post.
+
+| To change                                       | Edit                                       |
+| ----------------------------------------------- | ------------------------------------------ |
+| Site name, description, domain and pagination   | [site/config.yaml](./site/config.yaml)     |
+| Navigation and footer links                     | [site/navigation.ts](./site/navigation.ts) |
+| Optional pages and their content                | [site/sections.ts](./site/sections.ts)     |
+| Comment providers, analytics and cover services | [site/services.ts](./site/services.ts)     |
+
+## Deployment
+
+For **GitHub Pages**, select **GitHub Actions** in **Settings → Pages**, then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow uses the site's Pages URL and base path.
+
+For another static host, set your origin and base path in `site/config.yaml`, run `npm run build`, and publish `dist/`. Use `npm run preview` to check the production build locally.
+
+## Credits and license
+
+Awai builds on the layouts, navigation and build integration in [AstroWind](https://github.com/arthelokyo/astrowind). Its callouts, full-text feeds, parts of the comment system, activity feed and Bangumi pages draw on [Firefly](https://github.com/CuteLeaf/Firefly), which is based on [Fuwari](https://github.com/saicaca/fuwari). Thank you to their authors and contributors.
+
+[Pagefind](https://pagefind.app/) powers search, [Expressive Code](https://expressive-code.com/) renders code blocks, and [PhotoSwipe](https://photoswipe.com/) opens images at full size.
+
+The theme is [MIT-licensed](./LICENSE.md). [Third-party notices](./licenses/) · [Demo asset credits](./docs/assets.md)

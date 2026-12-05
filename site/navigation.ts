@@ -2,7 +2,7 @@ import { getAsset, getPermalink } from '~/utils/permalinks';
 import { enabledSections, sectionTitles, type Section } from './sections';
 
 const link = (text: string, path: string) => ({ text, href: getPermalink(path) });
-const repo = 'https://github.com/dsyfb437/awai';
+const repo = 'https://github.com/dsyfb437/astro-theme-awai';
 const group = (text: string, ids: Section[]) => {
   const links = ids.filter((id) => enabledSections.includes(id)).map((id) => link(sectionTitles[id], id));
   return links.length ? [{ text, links }] : [];

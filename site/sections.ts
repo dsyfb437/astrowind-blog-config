@@ -96,7 +96,7 @@ export const bangumi: {
 };
 export const support = {
   description: '主题的问题和建议可以在 GitHub 反馈。',
-  methods: [{ name: '主题仓库', href: 'https://github.com/dsyfb437/awai' }] as {
+  methods: [{ name: '主题仓库', href: 'https://github.com/dsyfb437/astro-theme-awai' }] as {
     name: string;
     href: string;
   }[],
